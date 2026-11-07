@@ -1,0 +1,923 @@
+/* =====================================================================
+   OBSIDIAN PDF PRINT — REFINED TWO-COLUMN ACADEMIC NOTES
+   Version: 2.0
+
+   Goals
+   - A4 portrait, two columns, NO visible column divider.
+   - Inline code is bold italic text, not a rounded badge.
+   - Note title is centered and spans the page width at the beginning.
+   - Tables, code blocks, callouts, images, and formulas fit within ONE column.
+   - Short blocks stay together when practical; large blocks may fragment.
+   - Small print typography while preventing deliberate overflow/cropping.
+
+   Use this INSTEAD OF the previous single-/two-column print snippets.
+   CSS cannot reliably obtain the current Obsidian filename as a repeating
+   header in every export workflow. See the companion notes for options.
+   ===================================================================== */
+
+@page {
+  size: A4 portrait;
+  margin: 13mm 12mm 14mm;
+  @bottom-center {
+    content: counter(page);
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-size: 7pt;
+    color: #68716B;
+  }
+}
+
+@media print {
+  /* ---------------------------------------------------------------
+     01. TOKENS
+     --------------------------------------------------------------- */
+  :root {
+    --pdf-bg: #FFFFFF;
+    --pdf-text: #171A18;
+    --pdf-heading: #101512;
+    --pdf-muted: #5D665F;
+    --pdf-border: #D2D9D4;
+    --pdf-border-soft: #E5E9E6;
+    --pdf-code-bg: #F5F7F5;
+    --pdf-link: #175C43;
+
+    --pdf-font-sans: "Inter", "DejaVu Sans", "Segoe UI", Arial, sans-serif;
+    --pdf-font-mono: "JetBrains Mono", "DejaVu Sans Mono", Consolas, monospace;
+
+    --pdf-body-size: 8.5pt;
+    --pdf-code-size: 7.1pt;
+    --pdf-table-size: 7.2pt;
+    --pdf-callout-size: 8pt;
+    --pdf-column-gap: 7mm;
+    --pdf-block-inset: 2.5pt;
+
+    --callout-info: #2769A6;
+    --callout-info-bg: #F1F6FB;
+    --callout-tip: #247348;
+    --callout-tip-bg: #F1F8F2;
+    --callout-warning: #946200;
+    --callout-warning-bg: #FFF8E7;
+    --callout-danger: #B4232D;
+    --callout-danger-bg: #FFF1F1;
+    --callout-important: #7552A6;
+    --callout-important-bg: #F7F3FC;
+
+    --syn-keyword: #7046B8;
+    --syn-function: #145BA8;
+    --syn-string: #18713B;
+    --syn-number: #B4232D;
+    --syn-comment: #707873;
+    --syn-operator: #303834;
+  }
+
+  /* ---------------------------------------------------------------
+     02. RESET / PRINT COLOURS
+     --------------------------------------------------------------- */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: var(--pdf-bg) !important;
+    color: var(--pdf-text) !important;
+    font-family: var(--pdf-font-sans) !important;
+    font-size: var(--pdf-body-size) !important;
+    line-height: 1.34 !important;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Hide Obsidian application chrome but retain note content. */
+  .nav-header,
+  .nav-action-button,
+  .sidebar-toggle-button,
+  .workspace-ribbon,
+  .workspace-tab-header-container,
+  .metadata-container,
+  .mod-header,
+  .status-bar,
+  .clickable-icon,
+  .collapse-indicator,
+  .copy-code-button,
+  .pdf-toolbar,
+  .print-hide,
+  .screen-only,
+  .link-external::after,
+  .external-link::after,
+  .svg-icon.lucide-external-link {
+    display: none !important;
+  }
+
+  .app-container,
+  .workspace,
+  .workspace-leaf,
+  .workspace-split,
+  .view-content,
+  .markdown-reading-view,
+  .markdown-preview-view,
+  .markdown-preview-sizer {
+    background: transparent !important;
+    color: inherit !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+  }
+
+  /* ---------------------------------------------------------------
+     03. TWO-COLUMN FLOW
+     The rule is intentionally disabled: there is a blank gutter only.
+     Apply multi-column layout once, at the rendered Markdown container.
+     --------------------------------------------------------------- */
+  .markdown-preview-view:not(.markdown-rendered) {
+    column-count: auto !important;
+    column-width: auto !important;
+    column-gap: normal !important;
+    column-rule: none !important;
+    columns: auto !important;
+  }
+
+  .markdown-preview-view.markdown-rendered,
+  .markdown-rendered:not(.markdown-preview-view),
+  .obsidian-print .markdown-rendered {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    column-count: 2 !important;
+    column-width: auto !important;
+    column-gap: var(--pdf-column-gap) !important;
+    column-rule: none !important;
+    column-fill: balance !important;
+    columns: 2 auto !important;
+  }
+
+  /* Do not nest a second multicolumn layout inside an embedded note. */
+  .markdown-embed .markdown-rendered,
+  .internal-embed .markdown-rendered {
+    column-count: 1 !important;
+    column-width: auto !important;
+    column-gap: normal !important;
+    column-rule: none !important;
+    columns: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Nothing in the note is permitted to span across the column gutter. */
+  .markdown-rendered > *,
+  .markdown-rendered h1,
+  .markdown-rendered h2,
+  .markdown-rendered h3,
+  .markdown-rendered h4,
+  .markdown-rendered h5,
+  .markdown-rendered h6,
+  .markdown-rendered table,
+  .markdown-rendered pre,
+  .markdown-rendered .callout,
+  .markdown-rendered blockquote,
+  .markdown-rendered figure,
+  .markdown-rendered img,
+  .markdown-rendered .math-block,
+  .markdown-rendered .katex-display,
+  .markdown-rendered mjx-container[display="true"],
+  .markdown-rendered hr {
+    column-span: none !important;
+    -webkit-column-span: none !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* ---------------------------------------------------------------
+     04. DOCUMENT TITLE
+     Center the rendered note title / first H1 across the page at start.
+     It is the deliberate exception to the one-column block rule.
+     --------------------------------------------------------------- */
+  .markdown-preview-view .inline-title,
+  .markdown-rendered > h1:first-child,
+  .markdown-rendered > .el-h1:first-child,
+  .markdown-rendered > .el-h1:first-child > h1,
+  .markdown-rendered > .el-h1:first-child h1,
+  .markdown-rendered > .document-title:first-child,
+  .markdown-rendered .document-title {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    column-span: all !important;
+    -webkit-column-span: all !important;
+    text-align: center !important;
+    color: var(--pdf-heading) !important;
+    font-family: var(--pdf-font-sans) !important;
+    font-size: 10.5pt !important;
+    font-weight: 750 !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0 !important;
+    margin: 0 0 7pt !important;
+    padding: 0 0 4pt !important;
+    border: 0 !important;
+    border-bottom: 0.6pt solid var(--pdf-border-soft) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  /* ---------------------------------------------------------------
+     05. TYPOGRAPHY / COMPACT SPACING
+     --------------------------------------------------------------- */
+  body,
+  p,
+  li,
+  td,
+  th {
+    font-size: var(--pdf-body-size) !important;
+    color: var(--pdf-text) !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--pdf-heading) !important;
+    font-family: var(--pdf-font-sans) !important;
+    font-weight: 700 !important;
+    line-height: 1.22 !important;
+    letter-spacing: 0 !important;
+    text-align: left !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    break-after: avoid-page !important;
+    page-break-after: avoid !important;
+    column-span: none !important;
+    -webkit-column-span: none !important;
+  }
+
+  h1 {
+    font-size: 10.5pt !important;
+    margin: 7pt 0 3pt !important;
+  }
+
+  h2 {
+    font-size: 9.5pt !important;
+    margin: 6pt 0 2.5pt !important;
+  }
+
+  h3 {
+    font-size: 9pt !important;
+    margin: 5pt 0 2pt !important;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: 8.7pt !important;
+    margin: 4pt 0 1.8pt !important;
+  }
+
+  p {
+    margin: 0 0 0.42em !important;
+    text-align: left !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    orphans: 2;
+    widows: 2;
+  }
+
+  ul,
+  ol {
+    margin: 0.2em 0 0.45em !important;
+    padding-left: 1.25em !important;
+  }
+
+  li {
+    margin-bottom: 0.12em !important;
+    overflow-wrap: anywhere !important;
+    orphans: 2;
+    widows: 2;
+  }
+
+  h1 + p,
+  h2 + p,
+  h3 + p,
+  h4 + p,
+  h5 + p,
+  h6 + p,
+  h1 + ul,
+  h1 + ol,
+  h2 + ul,
+  h2 + ol,
+  h3 + ul,
+  h3 + ol {
+    break-before: avoid-page !important;
+  }
+
+  /* ---------------------------------------------------------------
+     06. LINKS
+     --------------------------------------------------------------- */
+  a,
+  .internal-link,
+  .external-link {
+    color: var(--pdf-link) !important;
+    text-decoration: none !important;
+    background: transparent !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+
+  /* ---------------------------------------------------------------
+     07. INLINE CODE: TEXT ONLY, NO PILL/BOX
+     Fixes the overlapping rounded code badges shown in the screenshot.
+     Multiline code blocks are handled separately below.
+     --------------------------------------------------------------- */
+  code:not(pre code),
+  .markdown-rendered code:not(pre code),
+  .cm-inline-code,
+  .markdown-rendered .cm-inline-code {
+    display: inline !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    outline: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    color: inherit !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    font-weight: 700 !important;
+    font-style: italic !important;
+    line-height: inherit !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    vertical-align: baseline !important;
+    box-decoration-break: clone !important;
+    -webkit-box-decoration-break: clone !important;
+  }
+
+  /* ---------------------------------------------------------------
+     08. TABLES
+     Tables fit a single column with small outer gutters. They may break
+     between rows/pages when too tall; rows should stay intact where able.
+     --------------------------------------------------------------- */
+  table,
+  .markdown-rendered table,
+  .el-table table {
+    display: table !important;
+    width: calc(100% - 5pt) !important;
+    max-width: calc(100% - 5pt) !important;
+    min-width: 0 !important;
+    margin: 4.5pt auto 6pt !important;
+    padding: 0 !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+    font-size: var(--pdf-table-size) !important;
+    line-height: 1.22 !important;
+    break-inside: avoid-column !important;
+    column-span: none !important;
+    -webkit-column-span: none !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  tfoot {
+    display: table-footer-group !important;
+  }
+
+  tbody {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  th,
+  td {
+    width: auto;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 2.1pt 2.5pt !important;
+    border: 0.45pt solid var(--pdf-border) !important;
+    text-align: left !important;
+    vertical-align: top !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    hyphens: auto;
+  }
+
+  th {
+    background: #F0F3F1 !important;
+    color: var(--pdf-heading) !important;
+    font-weight: 700 !important;
+  }
+
+  td p,
+  th p,
+  td li,
+  th li {
+    font-size: inherit !important;
+    margin-bottom: 1.5pt !important;
+  }
+
+  /* Width heuristics for tables with up to six columns. Tables with more
+     columns use the browser's equal fixed layout and still remain bounded. */
+  table:has(> thead > tr > th:nth-child(2):last-child) th:nth-child(1),
+  table:has(> thead > tr > th:nth-child(2):last-child) td:nth-child(1) { width: 34% !important; }
+  table:has(> thead > tr > th:nth-child(2):last-child) th:nth-child(2),
+  table:has(> thead > tr > th:nth-child(2):last-child) td:nth-child(2) { width: 66% !important; }
+
+  table:has(> thead > tr > th:nth-child(3):last-child) th:nth-child(1),
+  table:has(> thead > tr > th:nth-child(3):last-child) td:nth-child(1) { width: 23% !important; }
+  table:has(> thead > tr > th:nth-child(3):last-child) th:nth-child(2),
+  table:has(> thead > tr > th:nth-child(3):last-child) td:nth-child(2) { width: 37% !important; }
+  table:has(> thead > tr > th:nth-child(3):last-child) th:nth-child(3),
+  table:has(> thead > tr > th:nth-child(3):last-child) td:nth-child(3) { width: 40% !important; }
+
+  table:has(> thead > tr > th:nth-child(4):last-child) th:nth-child(1),
+  table:has(> thead > tr > th:nth-child(4):last-child) td:nth-child(1) { width: 13% !important; }
+  table:has(> thead > tr > th:nth-child(4):last-child) th:nth-child(2),
+  table:has(> thead > tr > th:nth-child(4):last-child) td:nth-child(2) { width: 28% !important; }
+  table:has(> thead > tr > th:nth-child(4):last-child) th:nth-child(3),
+  table:has(> thead > tr > th:nth-child(4):last-child) td:nth-child(3) { width: 28% !important; }
+  table:has(> thead > tr > th:nth-child(4):last-child) th:nth-child(4),
+  table:has(> thead > tr > th:nth-child(4):last-child) td:nth-child(4) { width: 31% !important; }
+
+  table:has(> thead > tr > th:nth-child(5):last-child) { font-size: 6.9pt !important; }
+  table:has(> thead > tr > th:nth-child(5):last-child) th,
+  table:has(> thead > tr > th:nth-child(5):last-child) td { padding: 1.8pt 2pt !important; }
+  table:has(> thead > tr > th:nth-child(5):last-child) th:nth-child(1),
+  table:has(> thead > tr > th:nth-child(5):last-child) td:nth-child(1) { width: 10% !important; }
+  table:has(> thead > tr > th:nth-child(5):last-child) th:nth-child(2),
+  table:has(> thead > tr > th:nth-child(5):last-child) td:nth-child(2) { width: 23% !important; }
+  table:has(> thead > tr > th:nth-child(5):last-child) th:nth-child(3),
+  table:has(> thead > tr > th:nth-child(5):last-child) td:nth-child(3) { width: 21% !important; }
+  table:has(> thead > tr > th:nth-child(5):last-child) th:nth-child(4),
+  table:has(> thead > tr > th:nth-child(5):last-child) td:nth-child(4) { width: 22% !important; }
+  table:has(> thead > tr > th:nth-child(5):last-child) th:nth-child(5),
+  table:has(> thead > tr > th:nth-child(5):last-child) td:nth-child(5) { width: 24% !important; }
+
+  table:has(> thead > tr > th:nth-child(6):last-child) { font-size: 6.7pt !important; }
+  table:has(> thead > tr > th:nth-child(6):last-child) th,
+  table:has(> thead > tr > th:nth-child(6):last-child) td { padding: 1.7pt 1.8pt !important; }
+  table:has(> thead > tr > th:nth-child(6):last-child) th:nth-child(1),
+  table:has(> thead > tr > th:nth-child(6):last-child) td:nth-child(1) { width: 8% !important; }
+  table:has(> thead > tr > th:nth-child(6):last-child) th:nth-child(2),
+  table:has(> thead > tr > th:nth-child(6):last-child) td:nth-child(2) { width: 25% !important; }
+  table:has(> thead > tr > th:nth-child(6):last-child) th:nth-child(3),
+  table:has(> thead > tr > th:nth-child(6):last-child) td:nth-child(3) { width: 18% !important; }
+  table:has(> thead > tr > th:nth-child(6):last-child) th:nth-child(4),
+  table:has(> thead > tr > th:nth-child(6):last-child) td:nth-child(4) { width: 18% !important; }
+  table:has(> thead > tr > th:nth-child(6):last-child) th:nth-child(5),
+  table:has(> thead > tr > th:nth-child(6):last-child) td:nth-child(5) { width: 15% !important; }
+  table:has(> thead > tr > th:nth-child(6):last-child) th:nth-child(6),
+  table:has(> thead > tr > th:nth-child(6):last-child) td:nth-child(6) { width: 16% !important; }
+
+  /* ---------------------------------------------------------------
+     09. MULTILINE CODE BLOCKS
+     Code is restricted to the column; long lines wrap instead of clipping.
+     Huge blocks are allowed to fragment to avoid overflowing the page.
+     --------------------------------------------------------------- */
+  pre,
+  .markdown-rendered pre,
+  .el-pre pre,
+  .block-language-javascript,
+  .block-language-js,
+  .block-language-sql,
+  .block-language-python,
+  .block-language-cpp,
+  .block-language-bash,
+  .block-language-json,
+  .block-language-css,
+  .block-language-html,
+  .block-language-typescript,
+  .block-language-ts {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 5pt) !important;
+    margin: 4.5pt auto 6pt !important;
+    padding: 4pt 5pt !important;
+    border: 0.45pt solid var(--pdf-border) !important;
+    border-radius: 2pt !important;
+    background: var(--pdf-code-bg) !important;
+    color: #222925 !important;
+    font-family: var(--pdf-font-mono) !important;
+    font-size: var(--pdf-code-size) !important;
+    line-height: 1.28 !important;
+    white-space: pre-wrap !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    tab-size: 2 !important;
+    break-inside: avoid-column !important;
+    column-span: none !important;
+    -webkit-column-span: none !important;
+  }
+
+  pre > code,
+  .markdown-rendered pre code,
+  .el-pre pre code {
+    display: block !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: inherit !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    font-style: normal !important;
+    font-weight: 400 !important;
+    line-height: inherit !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+
+  /* Print-safe syntax highlighting remains limited to multiline blocks. */
+  pre .token.keyword,
+  pre .cm-keyword { color: var(--syn-keyword) !important; font-weight: 600 !important; }
+  pre .token.function,
+  pre .cm-def,
+  pre .cm-variable-2 { color: var(--syn-function) !important; }
+  pre .token.string,
+  pre .cm-string { color: var(--syn-string) !important; }
+  pre .token.number,
+  pre .cm-number,
+  pre .token.boolean,
+  pre .cm-atom { color: var(--syn-number) !important; }
+  pre .token.comment,
+  pre .cm-comment { color: var(--syn-comment) !important; font-style: italic !important; }
+  pre .token.operator,
+  pre .cm-operator { color: var(--syn-operator) !important; }
+  pre .token.property,
+  pre .cm-property { color: var(--syn-function) !important; }
+
+  /* ---------------------------------------------------------------
+     10. CALLOUTS
+     Short callouts remain intact; long callouts may split rather than crop.
+     --------------------------------------------------------------- */
+  .callout {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 5pt) !important;
+    margin: 5pt auto 6pt !important;
+    padding: 4.5pt 6pt !important;
+    border: 0.45pt solid var(--pdf-border) !important;
+    border-left: 2.5pt solid var(--callout-info) !important;
+    border-radius: 2pt !important;
+    background: var(--callout-info-bg) !important;
+    color: var(--pdf-text) !important;
+    font-size: var(--pdf-callout-size) !important;
+    line-height: 1.3 !important;
+    break-inside: avoid-column !important;
+    column-span: none !important;
+    -webkit-column-span: none !important;
+    box-shadow: none !important;
+  }
+
+  .callout-title {
+    display: block !important;
+    margin: 0 0 2pt !important;
+    color: var(--pdf-heading) !important;
+    font-size: 8pt !important;
+    font-weight: 700 !important;
+  }
+
+  .callout-content,
+  .callout-content p,
+  .callout-content li {
+    max-width: 100% !important;
+    font-size: var(--pdf-callout-size) !important;
+    line-height: 1.3 !important;
+  }
+
+  .callout-content p:last-child { margin-bottom: 0 !important; }
+
+  .callout[data-callout="tip"] {
+    background: var(--callout-tip-bg) !important;
+    border-left-color: var(--callout-tip) !important;
+  }
+  .callout[data-callout="warning"] {
+    background: var(--callout-warning-bg) !important;
+    border-left-color: var(--callout-warning) !important;
+  }
+  .callout[data-callout="danger"],
+  .callout[data-callout="error"] {
+    background: var(--callout-danger-bg) !important;
+    border-left-color: var(--callout-danger) !important;
+  }
+  .callout[data-callout="important"],
+  .callout[data-callout="quote"] {
+    background: var(--callout-important-bg) !important;
+    border-left-color: var(--callout-important) !important;
+  }
+
+  /* ---------------------------------------------------------------
+     11. NORMAL MARKDOWN BLOCKQUOTES
+     No panel, border, bar, background, or padding. Text is bold italic.
+     Obsidian callouts are not changed by this blockquote rule.
+     --------------------------------------------------------------- */
+  blockquote:not(.callout),
+  .markdown-rendered blockquote:not(.callout) {
+    display: block !important;
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 5pt) !important;
+    margin: 4pt auto 6pt !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-left: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--pdf-text) !important;
+    font-size: var(--pdf-body-size) !important;
+    font-weight: 700 !important;
+    font-style: italic !important;
+    line-height: 1.3 !important;
+    break-inside: avoid-column !important;
+    column-span: none !important;
+  }
+
+  blockquote:not(.callout) p,
+  blockquote:not(.callout) li,
+  .markdown-rendered blockquote:not(.callout) p,
+  .markdown-rendered blockquote:not(.callout) li {
+    font-size: inherit !important;
+    font-weight: 700 !important;
+    font-style: italic !important;
+    color: inherit !important;
+    margin-bottom: 2pt !important;
+    text-align: left !important;
+  }
+
+  blockquote:not(.callout)::before,
+  blockquote:not(.callout)::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  /* ---------------------------------------------------------------
+     12. FIGURES / IMAGES
+     --------------------------------------------------------------- */
+  figure,
+  .figure,
+  .figure-two,
+  .figure-three,
+  .figure-four,
+  .figure-full {
+    display: block !important;
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 5pt) !important;
+    margin: 5pt auto 6pt !important;
+    padding: 0 !important;
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
+    column-span: none !important;
+  }
+
+  .figure-item {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto 4pt !important;
+    break-inside: avoid-page !important;
+  }
+
+  img,
+  figure img,
+  .figure img,
+  .figure-item img,
+  .markdown-rendered img {
+    display: block !important;
+    width: auto !important;
+    max-width: calc(100% - 5pt) !important;
+    max-height: 95mm !important;
+    height: auto !important;
+    margin: 3pt auto !important;
+    object-fit: contain !important;
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
+  }
+
+  figcaption,
+  .figure-caption {
+    max-width: 100% !important;
+    margin-top: 2.5pt !important;
+    color: var(--pdf-muted) !important;
+    font-size: 7.2pt !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+  }
+
+  /* ---------------------------------------------------------------
+     13. MATH / FORMULAS
+     --------------------------------------------------------------- */
+  .math,
+  .math-block,
+  mjx-container[display="true"],
+  .katex-display {
+    display: block !important;
+    width: fit-content !important;
+    max-width: calc(100% - 5pt) !important;
+    min-width: 0 !important;
+    margin: 4pt auto 5pt !important;
+    padding: 1pt 0 !important;
+    text-align: center !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere !important;
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
+    column-span: none !important;
+  }
+
+  .math-inline,
+  mjx-container:not([display="true"]),
+  .katex {
+    max-width: 100% !important;
+    font-size: 0.9em !important;
+  }
+
+  /* ---------------------------------------------------------------
+     14. RULES / MANUAL PAGE BREAKS
+     --------------------------------------------------------------- */
+  hr:not(.page-break),
+  .markdown-rendered hr:not(.page-break) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 0 !important;
+    margin: 5pt 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-top: 0.45pt solid var(--pdf-border-soft) !important;
+    background: transparent !important;
+    column-span: none !important;
+  }
+
+  hr.page-break,
+  div.page-break,
+  .page-break {
+    display: block !important;
+    width: 100% !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    break-before: page !important;
+    page-break-before: always !important;
+    column-span: none !important;
+    visibility: hidden !important;
+  }
+
+  .avoid-break {
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
+  }
+
+  .force-break-before {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  /* ---------------------------------------------------------------
+     15. CHECKLISTS
+     --------------------------------------------------------------- */
+  ul.contains-task-list {
+    list-style: none !important;
+    padding-left: 1.15em !important;
+  }
+
+  li.task-list-item {
+    position: relative !important;
+    margin-bottom: 1.5pt !important;
+    break-inside: avoid-column !important;
+    page-break-inside: avoid !important;
+  }
+
+  .task-list-item-checkbox {
+    position: absolute !important;
+    left: -1.1em !important;
+    top: 0.22em !important;
+    width: 7.5pt !important;
+    height: 7.5pt !important;
+    margin: 0 !important;
+    border: 0.65pt solid var(--pdf-text) !important;
+    border-radius: 1pt !important;
+    background: #FFFFFF !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+  }
+
+  .task-list-item-checkbox:checked { background: #303834 !important; }
+
+  .task-list-item-checkbox:checked::after {
+    content: "✓";
+    display: block;
+    color: #FFFFFF;
+    font-size: 6pt;
+    font-weight: 800;
+    line-height: 7pt;
+    text-align: center;
+  }
+
+  /* ---------------------------------------------------------------
+     16. FOOTNOTES / REFERENCES / EMBEDS / FINAL OVERFLOW GUARDS
+     --------------------------------------------------------------- */
+  .footnotes,
+  .references,
+  #references,
+  section.references {
+    width: calc(100% - 5pt) !important;
+    max-width: calc(100% - 5pt) !important;
+    margin: 7pt auto 0 !important;
+    color: var(--pdf-muted) !important;
+    font-size: 7.2pt !important;
+    line-height: 1.25 !important;
+    break-inside: auto !important;
+  }
+
+  .footnotes {
+    padding-top: 4pt !important;
+    border-top: 0.45pt solid var(--pdf-border) !important;
+  }
+
+  .footnotes p,
+  .references p,
+  .references li {
+    font-size: 7.2pt !important;
+    margin-bottom: 2pt !important;
+    text-align: left !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .internal-embed,
+  .markdown-embed {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 4pt 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .internal-embed .markdown-embed-link,
+  .internal-embed .markdown-embed-title {
+    display: none !important;
+  }
+
+  /* Never hide or clip overflow to disguise an oversized child. */
+  .markdown-rendered,
+  .markdown-rendered > *,
+  .markdown-rendered table,
+  .markdown-rendered pre,
+  .markdown-rendered .callout,
+  .markdown-rendered blockquote,
+  .markdown-rendered img,
+  td,
+  th {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

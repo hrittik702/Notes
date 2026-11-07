@@ -1,0 +1,85 @@
+/* ============================================================
+   02-EDITOR-HEADINGS.CSS
+   Semantic Heading Colors for Obsidian Editor (Live Preview & Source Mode)
+   Scoped strictly to Editor Headings — preserves all other elements
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   01. SCOPED EDITOR HEADING COLOR TOKENS
+   ------------------------------------------------------------ */
+.theme-dark .markdown-source-view.mod-cm6 {
+  --h1-color: #F3F4F6;
+  --h2-color: #C4B5FD;
+  --h3-color: #7DD3FC;
+  --h4-color: #7EE0C4;
+  --h5-color: #F6C177;
+  --h6-color: #F38BA8;
+}
+
+/* ------------------------------------------------------------
+   02. EDITOR HEADING SELECTORS (LIVE PREVIEW & SOURCE MODE)
+   Targeting CodeMirror tokens and HyperMD line classes.
+   ONLY color is customized. Font-size, weight, margins untouched.
+   ------------------------------------------------------------ */
+
+/* H1 — White */
+.theme-dark .markdown-source-view.mod-cm6 .cm-header-1,
+.theme-dark .markdown-source-view.mod-cm6 .HyperMD-header-1 {
+  color: #F3F4F6;
+}
+
+/* Mermaid: fit diagram to note width */
+.markdown-preview-view .mermaid svg,
+.markdown-rendered .mermaid svg {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+}
+
+/* Prevent unnecessary horizontal scrolling */
+.markdown-preview-view .mermaid,
+.markdown-rendered .mermaid {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+/* H2 — Lavender */
+.theme-dark .markdown-source-view.mod-cm6 .cm-header-2,
+.theme-dark .markdown-source-view.mod-cm6 .HyperMD-header-2 {
+  color: #C4B5FD;
+}
+
+/* H3 — Cyan */
+.theme-dark .markdown-source-view.mod-cm6 .cm-header-3,
+.theme-dark .markdown-source-view.mod-cm6 .HyperMD-header-3 {
+  color: #7DD3FC;
+}
+
+/* H4 — Teal */
+.theme-dark .markdown-source-view.mod-cm6 .cm-header-4,
+.theme-dark .markdown-source-view.mod-cm6 .HyperMD-header-4 {
+  color: #7EE0C4;
+}
+
+/* H5 — Amber */
+.theme-dark .markdown-source-view.mod-cm6 .cm-header-5,
+.theme-dark .markdown-source-view.mod-cm6 .HyperMD-header-5 {
+  color: #F6C177;
+}
+
+/* H6 — Pink */
+.theme-dark .markdown-source-view.mod-cm6 .cm-header-6,
+.theme-dark .markdown-source-view.mod-cm6 .HyperMD-header-6 {
+  color: #F38BA8;
+}
+
+/* ------------------------------------------------------------
+   03. FORMATTING MARKERS PRESERVATION
+   Preserve existing Obsidian theme formatting behavior.
+   ------------------------------------------------------------ */
+
+/* Preserve Markdown syntax formatting markers (# symbols) */
+.theme-dark .markdown-source-view.mod-cm6 .cm-formatting-header {
+  color: var(--text-faint);
+}

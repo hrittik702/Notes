@@ -1,0 +1,531 @@
+/* ============================================================
+   01-READING-THEME.CSS
+   Restrained Dark-Mode Reading Environment for Technical Notes
+   Semantic Color System & Scoped Layout Architecture
+   Scoped exclusively to On-Screen Reading View
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   01. READING VIEW DESIGN TOKENS
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view {
+  /* Base Palette Tokens */
+  --reading-bg: #111318;
+  --reading-surface: #181B21;
+  --reading-surface-hover: rgba(24, 27, 33, 0.7);
+  --reading-text: #D6D8DE;
+  --reading-text-muted: #A8ADB8;
+  --reading-text-faint: #7F8591;
+  --reading-heading: #E5E7EB;
+  --reading-border: #292D35;
+  --reading-border-subtle: #21242C;
+
+  /* Semantic Hierarchy Tokens */
+  --reading-title: #F3F4F6;
+  --reading-h1: #F3F4F6;
+  --reading-h2: #C4B5FD;
+  --reading-h3: #7DD3FC;
+  --reading-h4: #7EE0C4;
+  --reading-h5: #F6C177;
+  --reading-h6: #F38BA8;
+
+  /* Semantic Element Tokens */
+  --reading-bold: #F38BA8;
+  --reading-inline-code: #89DCEB;
+  --reading-accent: #7AA2F7;
+  --reading-accent-hover: #93B5FA;
+  --reading-tag-text: #E8C07A;
+  --reading-tag-bg: rgba(232, 192, 122, 0.12);
+  --reading-tag-border: rgba(232, 192, 122, 0.28);
+  --reading-highlight-text: #F6C177;
+  --reading-highlight-bg: rgba(246, 193, 119, 0.13);
+  --reading-blockquote-accent: #C4A7E7;
+  --reading-task-accent: #7DCFB6;
+
+  /* Typography & Layout Tokens */
+  --reading-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --reading-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --reading-max-width: 800px;
+  --reading-line-height: 1.75;
+  --reading-font-size: 16px;
+
+  /* Obsidian Core Variable Overrides (Scoped locally to Reading View) */
+  --background-primary: var(--reading-bg);
+  --background-primary-alt: var(--reading-surface);
+  --background-secondary: var(--reading-surface);
+  --text-normal: var(--reading-text);
+  --text-muted: var(--reading-text-muted);
+  --text-faint: var(--reading-text-faint);
+  --text-accent: var(--reading-accent);
+  --text-accent-hover: var(--reading-accent-hover);
+  --divider-color: var(--reading-border);
+  --table-border-color: var(--reading-border);
+  --code-background: var(--reading-surface);
+  --code-normal: var(--reading-inline-code);
+  --file-line-width: var(--reading-max-width);
+
+  /* Container Background & Text */
+  background-color: var(--reading-bg);
+  color: var(--reading-text);
+  font-family: var(--reading-font-sans);
+  font-size: var(--reading-font-size);
+  line-height: var(--reading-line-height);
+  text-align: left;
+}
+
+/* ------------------------------------------------------------
+   02. CONTENT WIDTH & CENTERING
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view .markdown-preview-sizer {
+  max-width: var(--reading-max-width, 800px);
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+
+/* ------------------------------------------------------------
+   03. DOCUMENT TITLE (INLINE TITLE)
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view .inline-title {
+  font-family: var(--reading-font-sans);
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--reading-title, #F3F4F6);
+  letter-spacing: -0.025em;
+  margin-top: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--reading-border);
+}
+
+/* ------------------------------------------------------------
+   04. HEADING HIERARCHY
+   Size, weight, and spacing remain primary. Colors complement.
+   No gradients, no glows, no colored borders.
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view h1,
+.theme-dark .markdown-preview-view h2,
+.theme-dark .markdown-preview-view h3,
+.theme-dark .markdown-preview-view h4,
+.theme-dark .markdown-preview-view h5,
+.theme-dark .markdown-preview-view h6 {
+  font-family: var(--reading-font-sans);
+  text-align: left;
+}
+
+.theme-dark .markdown-preview-view h1 {
+  font-size: 2rem;
+  font-weight: 750;
+  line-height: 1.3;
+  color: var(--reading-h1, #F3F4F6);
+  letter-spacing: -0.02em;
+  margin-top: 2.25rem;
+  margin-bottom: 0.85rem;
+}
+
+.theme-dark .markdown-preview-view h2 {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--reading-h2, #C4B5FD);
+  letter-spacing: -0.015em;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(41, 45, 53, 0.6);
+}
+
+.theme-dark .markdown-preview-view h3 {
+  font-size: 1.3rem;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--reading-h3, #7DD3FC);
+  letter-spacing: -0.01em;
+  margin-top: 1.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.theme-dark .markdown-preview-view h4 {
+  font-size: 1.1rem;
+  font-weight: 650;
+  line-height: 1.45;
+  color: var(--reading-h4, #7EE0C4);
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.theme-dark .markdown-preview-view h5 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--reading-h5, #F6C177);
+  margin-top: 1.25rem;
+  margin-bottom: 0.4rem;
+}
+
+.theme-dark .markdown-preview-view h6 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--reading-h6, #F38BA8);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 1.25rem;
+  margin-bottom: 0.4rem;
+}
+
+/* ------------------------------------------------------------
+   05. BODY TYPOGRAPHY & PARAGRAPHS
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view p {
+  font-size: var(--reading-font-size);
+  line-height: var(--reading-line-height);
+  color: var(--reading-text);
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  text-align: left;
+}
+
+/* ------------------------------------------------------------
+   06. LINKS
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view a.internal-link,
+.theme-dark .markdown-preview-view a.external-link {
+  color: var(--reading-accent, #7AA2F7);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.theme-dark .markdown-preview-view a.internal-link:hover,
+.theme-dark .markdown-preview-view a.external-link:hover {
+  color: var(--reading-accent-hover, #93B5FA);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------------------
+   07. EMPHASIS (BOLD & ITALIC)
+   Bold is a semantic pink visual cue (#F38BA8).
+   Guarded so headings, navigation, and properties remain unaffected.
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view strong,
+.theme-dark .markdown-preview-view b {
+  color: var(--reading-bold, #F38BA8);
+  font-weight: 700;
+}
+
+/* Guard: Headings inherit their own hierarchy color */
+.theme-dark .markdown-preview-view :is(h1, h2, h3, h4, h5, h6, .inline-title) :is(strong, b) {
+  color: inherit;
+  font-weight: inherit;
+}
+
+/* Guard: Table header cells keep header color */
+.theme-dark .markdown-preview-view th :is(strong, b) {
+  color: inherit;
+}
+
+/* Guard: Properties UI retains neutral text */
+.theme-dark .markdown-preview-view .metadata-container :is(strong, b) {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* Guard: Links remain link blue even if bolded */
+.theme-dark .markdown-preview-view a :is(strong, b),
+.theme-dark .markdown-preview-view :is(strong, b) > a {
+  color: var(--reading-accent, #7AA2F7);
+}
+
+.theme-dark .markdown-preview-view a:hover :is(strong, b),
+.theme-dark .markdown-preview-view :is(strong, b) > a:hover {
+  color: var(--reading-accent-hover, #93B5FA);
+}
+
+.theme-dark .markdown-preview-view em,
+.theme-dark .markdown-preview-view i {
+  color: #C5C8D1;
+}
+
+/* ------------------------------------------------------------
+   08. CODE (INLINE & BLOCKS)
+   Subtle cyan inline code (#89DCEB), dark surface (#181B21).
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view :not(pre) > code {
+  font-family: var(--reading-font-mono);
+  font-size: 0.875em;
+  background-color: var(--reading-surface, #181B21);
+  color: var(--reading-inline-code, #89DCEB);
+  border: 1px solid var(--reading-border, #292D35);
+  border-radius: 4px;
+  padding: 0.15em 0.35em;
+  letter-spacing: -0.01em;
+}
+
+.theme-dark .markdown-preview-view pre {
+  background-color: var(--reading-surface, #181B21);
+  border: 1px solid var(--reading-border, #292D35);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+}
+
+.theme-dark .markdown-preview-view pre > code {
+  font-family: var(--reading-font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  color: var(--reading-text, #D6D8DE);
+}
+
+/* ------------------------------------------------------------
+   09. TABLES
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  border: 1px solid var(--reading-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.theme-dark .markdown-preview-view th {
+  background-color: var(--reading-surface);
+  color: var(--reading-title, #F3F4F6);
+  font-weight: 650;
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 2px solid var(--reading-border);
+  border-right: 1px solid var(--reading-border);
+}
+
+.theme-dark .markdown-preview-view td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--reading-border-subtle);
+  border-right: 1px solid var(--reading-border-subtle);
+  color: var(--reading-text);
+}
+
+.theme-dark .markdown-preview-view tr:last-child td {
+  border-bottom: none;
+}
+
+.theme-dark .markdown-preview-view th:last-child,
+.theme-dark .markdown-preview-view td:last-child {
+  border-right: none;
+}
+
+.theme-dark .markdown-preview-view tbody tr:nth-child(even) {
+  background-color: rgba(24, 27, 33, 0.45);
+}
+
+.theme-dark .markdown-preview-view tbody tr:hover {
+  background-color: rgba(33, 36, 44, 0.5);
+}
+
+/* ------------------------------------------------------------
+   10. BLOCKQUOTES
+   Soft purple identity (#C4A7E7 accent border, muted text).
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view blockquote {
+  border-left: 3px solid var(--reading-blockquote-accent, #C4A7E7);
+  background-color: rgba(24, 27, 33, 0.5);
+  margin: 1.5rem 0;
+  padding: 0.85rem 1.25rem;
+  color: var(--reading-text-muted, #A8ADB8);
+  border-radius: 0 4px 4px 0;
+  font-style: normal;
+}
+
+.theme-dark .markdown-preview-view blockquote > p {
+  margin: 0;
+  color: inherit;
+}
+
+.theme-dark .markdown-preview-view blockquote > p + p {
+  margin-top: 0.75rem;
+}
+
+/* ------------------------------------------------------------
+   11. LISTS & TASKS
+   Teal task accents (#7DCFB6). Completed tasks visually subdued.
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view ul,
+.theme-dark .markdown-preview-view ol {
+  padding-left: 1.5rem;
+  margin: 0.5rem 0 1.25rem 0;
+}
+
+.theme-dark .markdown-preview-view li {
+  margin-bottom: 0.35rem;
+  line-height: 1.7;
+}
+
+.theme-dark .markdown-preview-view li > p {
+  margin-bottom: 0.35rem;
+}
+
+.theme-dark .markdown-preview-view ul.contains-task-list {
+  padding-left: 0.5rem;
+  list-style: none;
+}
+
+.theme-dark .markdown-preview-view .task-list-item-checkbox {
+  accent-color: var(--reading-task-accent, #7DCFB6);
+  margin-right: 0.5rem;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.theme-dark .markdown-preview-view li.task-list-item.is-checked {
+  color: var(--reading-text-faint, #7F8591);
+  text-decoration: line-through;
+  text-decoration-color: rgba(127, 133, 145, 0.5);
+}
+
+.theme-dark .markdown-preview-view li.task-list-item.is-checked > p {
+  color: inherit;
+}
+
+/* ------------------------------------------------------------
+   12. TAGS
+   Amber semantic identity (#E8C07A), compact and readable.
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view a.tag,
+.theme-dark .markdown-preview-view .tag {
+  color: var(--reading-tag-text, #E8C07A);
+  background-color: var(--reading-tag-bg, rgba(232, 192, 122, 0.12));
+  border: 1px solid var(--reading-tag-border, rgba(232, 192, 122, 0.28));
+  border-radius: 4px;
+  padding: 0.1em 0.45em;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-family: var(--reading-font-sans);
+  text-decoration: none;
+  display: inline-block;
+  line-height: 1.4;
+  vertical-align: baseline;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-dark .markdown-preview-view a.tag:hover {
+  background-color: rgba(232, 192, 122, 0.2);
+  border-color: rgba(232, 192, 122, 0.45);
+  text-decoration: none;
+}
+
+/* ------------------------------------------------------------
+   13. HIGHLIGHTS
+   Subtle warm amber highlighting (#F6C177, non-yellow).
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view mark {
+  color: var(--reading-highlight-text, #F6C177);
+  background-color: var(--reading-highlight-bg, rgba(246, 193, 119, 0.13));
+  border-radius: 2px;
+  padding: 0.1em 0.25em;
+}
+
+/* ------------------------------------------------------------
+   14. IMAGES & FIGURES
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  border: 1px solid var(--reading-border);
+  display: block;
+  margin: 1.5rem auto;
+}
+
+/* ------------------------------------------------------------
+   15. CALLOUTS
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view .callout {
+  background-color: var(--reading-surface);
+  border: 1px solid var(--reading-border);
+  border-left-width: 4px;
+  border-radius: 6px;
+  padding: 0.85rem 1.15rem;
+  margin: 1.5rem 0;
+}
+
+.theme-dark .markdown-preview-view .callout-title {
+  font-weight: 650;
+  color: var(--reading-heading, #E5E7EB);
+}
+
+.theme-dark .markdown-preview-view .callout-content {
+  color: var(--reading-text);
+  line-height: 1.7;
+}
+
+/* ------------------------------------------------------------
+   16. PROPERTIES / FRONTMATTER DISPLAY
+   Subdued metadata: keys (#7F8591), values (#D6D8DE).
+   No heading palette bleed.
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view .metadata-container {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--reading-border);
+}
+
+.theme-dark .markdown-preview-view .metadata-properties-heading {
+  color: var(--reading-text-muted);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.theme-dark .markdown-preview-view .metadata-property-key {
+  color: var(--reading-text-faint, #7F8591);
+}
+
+.theme-dark .markdown-preview-view .metadata-property-key .metadata-property-key-input {
+  color: var(--reading-text-faint, #7F8591);
+}
+
+.theme-dark .markdown-preview-view .metadata-property-icon {
+  color: var(--reading-text-faint, #7F8591);
+}
+
+.theme-dark .markdown-preview-view .metadata-property-value {
+  color: var(--reading-text, #D6D8DE);
+}
+
+/* ------------------------------------------------------------
+   17. HORIZONTAL RULES
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view hr {
+  border: none;
+  border-top: 1px solid var(--reading-border);
+  margin: 2.25rem 0;
+}
+
+/* ------------------------------------------------------------
+   18. EMBEDS & INTERNAL TRANSCLUSIONS
+   ------------------------------------------------------------ */
+.theme-dark .markdown-preview-view .markdown-embed {
+  background-color: rgba(24, 27, 33, 0.6);
+  border: 1px solid var(--reading-border);
+  border-radius: 6px;
+  margin: 1.25rem 0;
+  padding: 0.85rem 1.15rem;
+}
+
+.theme-dark .markdown-preview-view .markdown-embed-link {
+  color: var(--reading-text-faint);
+}
+
+.theme-dark .markdown-preview-view .markdown-embed-link:hover {
+  color: var(--reading-accent);
+}

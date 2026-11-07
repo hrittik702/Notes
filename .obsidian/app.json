@@ -1,0 +1,22 @@
+{
+  "baseColorScheme": "dark",
+  "legacyEditor": false,
+  "livePreview": true,
+  "readableLineLength": true,
+  "showLineNumber": false,
+  "strictLineBreaks": false,
+  "promptDelete": false,
+  "alwaysUpdateLinks": true,
+  "newFileFolderPath": "0 - Inbox",
+  "attachmentFolderPath": "5 - Resources",
+  "useTab": false,
+  "tabSize": 2,
+  "pdfExportSettings": {
+    "includeName": true,
+    "pageSize": "A4",
+    "landscape": false,
+    "margin": "0",
+    "downscalePercent": 80
+  },
+  "settingsPopoutWindow": false
+}

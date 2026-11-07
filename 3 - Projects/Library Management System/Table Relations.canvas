@@ -1,0 +1,22 @@
+{
+	"nodes":[
+		{"id":"38409b45abf29a71","type":"group","x":-560,"y":-840,"width":3380,"height":2080,"label":"Table Relations"},
+		{"id":"150401e63842ad2a","type":"text","text":"","x":3219,"y":-2560,"width":250,"height":60},
+		{"id":"a2d9ebe549465cb5","type":"text","text":"![[Library Management System - Problem Statement for Students#2. book Table]]","x":-540,"y":-460,"width":1460,"height":340},
+		{"id":"33bc4ae7d220ee0d","type":"text","text":"![[Library Management System - Problem Statement for Students#1. Category Table]]","x":1420,"y":-820,"width":500,"height":360},
+		{"id":"2d0297e4252ee653","type":"text","text":"![[Library Management System - Problem Statement for Students#6. Fine Table]]","x":2060,"y":620,"width":706,"height":340},
+		{"id":"c7ca6dc6afa7371a","type":"text","text":"![[Library Management System - Problem Statement for Students#4. Staff Table]]","x":2026,"y":-335,"width":740,"height":250},
+		{"id":"ba25d9c58fe17733","type":"link","url":"http://localhost:4000/","x":493,"y":1520,"width":1567,"height":800},
+		{"id":"fc0d412b89e41433","type":"link","url":"https://github.com/hrittik702","x":1020,"y":-2680,"width":1920,"height":1352},
+		{"id":"543ca326f9ccf6ee","type":"text","text":"![[Library Management System - Problem Statement for Students#3. Member Table]]","x":-80,"y":840,"width":1200,"height":360},
+		{"id":"3b162f7a2e2f3af6","type":"text","text":"![[Library Management System - Problem Statement for Students#5. Issue Table]]","x":760,"y":220,"width":1076,"height":355}
+	],
+	"edges":[
+		{"id":"0cb6410206880f22","fromNode":"a2d9ebe549465cb5","fromSide":"top","toNode":"33bc4ae7d220ee0d","toSide":"left","color":"6","label":"Category Id - FK"},
+		{"id":"afd0802666fc79be","fromNode":"3b162f7a2e2f3af6","fromSide":"left","toNode":"a2d9ebe549465cb5","toSide":"bottom","color":"4","label":"book_id - FK"},
+		{"id":"bf60412d69362706","fromNode":"3b162f7a2e2f3af6","fromSide":"bottom","toNode":"543ca326f9ccf6ee","toSide":"top","color":"4","label":"member_id - FK"},
+		{"id":"a3bf5de948bc2cf8","fromNode":"3b162f7a2e2f3af6","fromSide":"top","toNode":"c7ca6dc6afa7371a","toSide":"left","color":"4","label":"staff_id - FK"},
+		{"id":"180b70094e23db81","fromNode":"2d0297e4252ee653","fromSide":"top","toNode":"3b162f7a2e2f3af6","toSide":"right","color":"5","label":"fine_id - FK"},
+		{"id":"a8973799c602c263","fromNode":"38409b45abf29a71","fromSide":"bottom","toNode":"ba25d9c58fe17733","toSide":"top"}
+	]
+}

@@ -1,0 +1,50 @@
+{
+  "settings": {
+    "migrated": 6,
+    "iconPacksPath": ".obsidian/icons",
+    "fontSize": 16,
+    "emojiStyle": "native",
+    "iconColor": null,
+    "recentlyUsedIcons": [
+      "LiCodeXml",
+      "LiArchive",
+      "LiChevronDownCircle",
+      "LiWorkflow",
+      "LiNewspaper"
+    ],
+    "recentlyUsedIconsSize": 5,
+    "rules": [],
+    "extraMargin": {
+      "top": 0,
+      "right": 4,
+      "bottom": 0,
+      "left": 0
+    },
+    "iconInTabsEnabled": false,
+    "iconInTitleEnabled": false,
+    "iconInTitlePosition": "above",
+    "iconInFrontmatterEnabled": false,
+    "iconInFrontmatterFieldName": "icon",
+    "iconColorInFrontmatterFieldName": "iconColor",
+    "iconsBackgroundCheckEnabled": false,
+    "iconsInNotesEnabled": true,
+    "iconsInLinksEnabled": true,
+    "iconIdentifier": ":",
+    "lucideIconPackType": "native",
+    "debugMode": false,
+    "useInternalPlugins": false
+  },
+  "0 - Inbox": "LiInbox",
+  "1 - MOCs": "LiLayoutDashboard",
+  "2 - Knowledge": "LiBookOpen",
+  "5 - Resources": "LiBookmarkPlus",
+  "6 - Ideas": "LiLightbulb",
+  "7 - Daily Notes": "LiCalendarPlus",
+  "3 - Projects": "LiLollipop",
+  "3 - Projects/CTDI Air Pollution/2 - Research": "LiNewspaper",
+  "3 - Projects/CTDI Air Pollution/1 - Planning": "LiNotebookTabs",
+  "3 - Projects/CTDI Air Pollution/3 - Work": "LiWorkflow",
+  "3 - Projects/CTDI Air Pollution/4 - Results": "LiChevronDownCircle",
+  "2 - Knowledge/Programming/JavaScript": "FabJs",
+  "2 - Knowledge/Programming/C++": "LiCodeXml"
+}

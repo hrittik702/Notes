@@ -1,0 +1,14 @@
+{
+  "accentColor": "#7AA2F7",
+  "enabledCssSnippets": [],
+  "textFontFamily": "Inter",
+  "monospaceFontFamily": "JetBrains Mono",
+  "cssTheme": "",
+  "interfaceFontFamily": "Inter",
+  "showRibbon": true,
+  "showViewHeader": true,
+  "theme": "obsidian",
+  "baseFontSize": 19,
+  "baseFontSizeAction": true,
+  "nativeMenus": false
+}
