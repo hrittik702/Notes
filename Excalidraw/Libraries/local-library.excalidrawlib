@@ -1,0 +1,46 @@
+{
+  "type": "excalidrawlib",
+  "version": 2,
+  "source": "https://github.com/zsviczian/obsidian-excalidraw-plugin/releases/tag/2.29.2",
+  "libraryItems": [
+    {
+      "status": "unpublished",
+      "elements": [
+        {
+          "id": "y86wuNE1",
+          "type": "rectangle",
+          "x": -372.1307373046875,
+          "y": -217.85114288330078,
+          "width": 807.6377563476562,
+          "height": 299.3075866699219,
+          "angle": 0,
+          "strokeColor": "#1e1e1e",
+          "backgroundColor": "transparent",
+          "fillStyle": "solid",
+          "strokeWidth": 2,
+          "strokeStyle": "solid",
+          "roughness": 1,
+          "opacity": 100,
+          "groupIds": [],
+          "frameId": null,
+          "index": "a0",
+          "roundness": {
+            "type": 3
+          },
+          "seed": 943099129,
+          "version": 150,
+          "versionNonce": 2066766969,
+          "isDeleted": false,
+          "boundElements": [],
+          "updated": 1794217099246,
+          "created": 1794217094737,
+          "link": null,
+          "locked": false,
+          "hasTextLink": false
+        }
+      ],
+      "id": "jfqHpNdx8DiqSkssknqkS",
+      "created": 1794217403560
+    }
+  ]
+}

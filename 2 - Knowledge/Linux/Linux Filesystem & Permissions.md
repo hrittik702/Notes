@@ -3,7 +3,6 @@ type: knowledge
 domain: linux
 status: active
 ---
-
 # Linux Filesystem & Permissions
 
 ## Definition / Purpose

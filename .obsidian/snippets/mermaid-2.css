@@ -1,0 +1,20 @@
+
+/* Center Mermaid diagrams in Reading View */
+.markdown-preview-view .mermaid {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+/* Center Mermaid diagrams in Live Preview */
+.markdown-source-view.mod-cm6 .mermaid {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+/* Prevent SVG from stretching unnecessarily */
+.mermaid svg {
+    max-width: 100%;
+    height: auto;
+}
