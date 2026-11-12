@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "2 - Knowledge/Databases/DBMS U05 - Concurrency Control 1.md",
+                "file": "7 - Daily Notes/12 November, 2026 - Thursday.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "DBMS U05 - Concurrency Control 1"
+              "title": "12 November, 2026 - Thursday"
             }
           }
         ]
@@ -208,6 +208,11 @@
   },
   "left-ribbon": {
     "hiddenItems": {
+      "omnisearch:Omnisearch": false,
+      "pdf-plus:PDF++: Toggle auto-copy": false,
+      "pdf-plus:PDF++: Toggle auto-focus": false,
+      "pdf-plus:PDF++: Toggle auto-paste": false,
+      "obsidian-kanban:Create new board": false,
       "graph:Open graph view": false,
       "switcher:Open quick switcher": false,
       "canvas:Create new canvas": false,
@@ -223,8 +228,10 @@
   },
   "active": "5f6fcaa7ed823daf",
   "lastOpenFiles": [
-    "2 - Knowledge/Databases/DBMS U05 - Concurrency Control.md",
+    "7 - Daily Notes/22 October, 2026 - Thursday.md",
+    "7 - Daily Notes/12 November, 2026 - Thursday.md",
     "2 - Knowledge/Databases/DBMS U05 - Concurrency Control 1.md",
+    "2 - Knowledge/Databases/DBMS U05 - Concurrency Control.md",
     "2 - Knowledge/Databases/DBMS U01 - Foundations and ER Modeling.md",
     "2 - Knowledge/Docker/Docker - Containerization.md",
     "2 - Knowledge/Linux/Terminal Productivity Hacks.md",
@@ -260,8 +267,6 @@
     "3 - Projects/Library Management System/Confirm Dialog.md",
     "3 - Projects/Library Management System/Library Management System - Problem Statement for Students.md",
     "3 - Projects/Library Management System/Current Audit Problems.md",
-    "3 - Projects/Library Management System/API Design.md",
-    "2 - Knowledge/Databases/DBMS - Structured Query Language.md",
     "5 - Resources/Pasted image 20261031032502.png",
     "5 - Resources/Pasted image 20261014084104.png",
     "5 - Resources/Pasted image 20261014083922.png",
