@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "7 - Daily Notes/12 November, 2026 - Thursday.md",
+                "file": "2 - Knowledge/Web Development/Modern CSS & Layouts.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "12 November, 2026 - Thursday"
+              "title": "Modern CSS & Layouts"
             }
           }
         ]
@@ -83,7 +83,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 266.0176200866699
+    "width": 266.0176200866699,
+    "collapsed": true
   },
   "right": {
     "id": "2c567c971b63e360",
@@ -228,8 +229,12 @@
   },
   "active": "5f6fcaa7ed823daf",
   "lastOpenFiles": [
-    "7 - Daily Notes/22 October, 2026 - Thursday.md",
+    "2 - Knowledge/Web Development/XML - Extensible Markup Language.md",
+    "2 - Knowledge/DSA - Apna College/Flowcharts & Pseudocode.md",
+    "2 - Knowledge/DSA - Apna College/DSA Knowledge Hub.md",
+    "7 - Daily Notes/13 November, 2026 - Friday.md",
     "7 - Daily Notes/12 November, 2026 - Thursday.md",
+    "7 - Daily Notes/22 October, 2026 - Thursday.md",
     "2 - Knowledge/Databases/DBMS U05 - Concurrency Control 1.md",
     "2 - Knowledge/Databases/DBMS U05 - Concurrency Control.md",
     "2 - Knowledge/Databases/DBMS U01 - Foundations and ER Modeling.md",
@@ -259,14 +264,10 @@
     "Excalidraw",
     "3 - Projects/Library Management System/Managing Foreign Keys.md",
     "3 - Projects/Library Management System/Table Relations.canvas",
-    "2 - Knowledge/DSA - Apna College/DSA Knowledge Hub.md",
-    "2 - Knowledge/DSA - Apna College/Flowcharts & Pseudocode.md",
     "2 - Knowledge/DSA - Apna College/1. Flow Charts & Pseudo Code.md",
     "2 - Knowledge/Web Development/Confirm dialogs.md",
     "2 - Knowledge/Untitled.md",
     "3 - Projects/Library Management System/Confirm Dialog.md",
-    "3 - Projects/Library Management System/Library Management System - Problem Statement for Students.md",
-    "3 - Projects/Library Management System/Current Audit Problems.md",
     "5 - Resources/Pasted image 20261031032502.png",
     "5 - Resources/Pasted image 20261014084104.png",
     "5 - Resources/Pasted image 20261014083922.png",
