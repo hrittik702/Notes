@@ -18,10 +18,7 @@ tags:
 - **01:59**: I am going to complete docker today
 - **02:05**: Quick observation: B-tree fanout minimizes disk I/O
 - **02:13**: Refined workspace and task automation
+- **11:29**: Playing Roblox game
+- **16:10**: Leaning OOPS module from apna college DSA Batch
 
 ## `:LiClipboardList:` Tasks
-
-- [ ] Study DBMS Chapter 3 - Relational Algebra
-- [x] Complete React JS lab experiment
-- [x] Review Operating Systems CPU Scheduling
-- [x] Complete docker left over lectures
