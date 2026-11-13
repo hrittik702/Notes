@@ -450,15 +450,12 @@ Common layout sections:
 - **Normal flow:** Default arrangement of HTML elements.
 - **Float:** Places elements on left or right.
 - **Flexbox:** One-dimensional layout (row or column).
-
 - **CSS Grid:** Two-dimensional layout (rows and columns).
-    
 - **Positioning:** Controls precise element placement.
-    
 
 ### Basic Page Layout Using CSS
 
-```
+```css
 .container {
     display: grid;
     grid-template-columns: 1fr 3fr;
@@ -497,17 +494,13 @@ Responsive design makes websites adapt to different screen sizes.
 It commonly uses:
 
 - Flexible layouts.
-    
 - Relative units.
-    
 - Flexible images.
-    
 - Media queries.
-    
 
 Example:
 
-```
+```css
 @media (max-width: 600px) {
     .container {
         grid-template-columns: 1fr;
@@ -532,21 +525,12 @@ Example:
 ## Important Exam Topics
 
 1. Explain the CSS Box Model with a diagram.
-    
 2. Explain the three types of CSS.
-    
 3. Differentiate between ID and Class selectors.
-    
 4. Explain CSS positioning and its types.
-    
 5. Explain CSS Display and Float properties.
-    
 6. Explain pseudo-classes with examples.
-    
 7. Explain CSS Navigation Bar and Image Sprites.
-    
 8. Explain CSS selectors, including attribute selectors.
-    
 9. Explain CSS color formats.
-    
 10. Explain how CSS is used to create webpage layouts and responsive designs.
