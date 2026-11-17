@@ -4,21 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "7dad47ed7a32b9b7",
+        "id": "d28a6874179260d2",
         "type": "tabs",
         "children": [
           {
-            "id": "5f6fcaa7ed823daf",
+            "id": "3758f50e61f8d442",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "2 - Knowledge/Web Development/Modern CSS & Layouts.md",
-                "mode": "source",
-                "source": false
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "Modern CSS & Layouts"
+              "title": "New tab"
             }
           }
         ]
@@ -83,8 +79,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 266.0176200866699,
-    "collapsed": true
+    "width": 266.0176200866699
   },
   "right": {
     "id": "2c567c971b63e360",
@@ -227,12 +222,25 @@
       "obsidian-excalidraw-plugin:New drawing": false
     }
   },
-  "active": "5f6fcaa7ed823daf",
+  "active": "3758f50e61f8d442",
   "lastOpenFiles": [
+    "Finsh It.md",
+    "7 - Daily Notes/16 November, 2026 - Monday.md",
+    "3 - Projects/Stayly/99 Archive/README.md",
+    "Terminal Note.md",
+    "Library Management System.md",
+    "Incomplete Routes.md",
+    "Nothing.md",
+    "3 - Projects/SigmaGPT/SigmaGPT.md",
+    "3 - Projects/SigmaGPT/Bugs/Invalid Routes or Incomplete Routes.md",
+    "7 - Daily Notes/05 October, 2026 - Monday.md",
+    "Untitled.md",
+    "7 - Daily Notes/06 October, 2026 - Tuesday.md",
+    "7 - Daily Notes/13 November, 2026 - Friday.md",
+    "2 - Knowledge/Web Development/Modern CSS & Layouts.md",
     "2 - Knowledge/Web Development/XML - Extensible Markup Language.md",
     "2 - Knowledge/DSA - Apna College/Flowcharts & Pseudocode.md",
     "2 - Knowledge/DSA - Apna College/DSA Knowledge Hub.md",
-    "7 - Daily Notes/13 November, 2026 - Friday.md",
     "7 - Daily Notes/12 November, 2026 - Thursday.md",
     "7 - Daily Notes/22 October, 2026 - Thursday.md",
     "2 - Knowledge/Databases/DBMS U05 - Concurrency Control 1.md",
@@ -241,41 +249,28 @@
     "2 - Knowledge/Docker/Docker - Containerization.md",
     "2 - Knowledge/Linux/Terminal Productivity Hacks.md",
     "2 - Knowledge/Docker/Images/Container.svg",
-    "Untitled.md",
     "2 - Knowledge/Linux/Process Management.md",
     "2 - Knowledge/Linux/Linux Filesystem & Permissions.md",
-    "2 - Knowledge/Web Development/Node.js Runtime.md",
-    "2 - Knowledge/Web Development/REST API Design.md",
-    "2 - Knowledge/Web Development/React JS Installation.md",
-    "Clippings/Sajan Sajan remix  by Abhishek Mehra.md",
-    "Excalidraw/Draw.excalidraw.md",
     "Clippings",
     "3 - Projects/SigmaGPT",
-    "docker.md",
     "2 - Knowledge/Docker/Images/Container.svg.crswap",
     "2 - Knowledge/Docker/Images/container.png",
     "2 - Knowledge/Docker/Images/Untitled-2026-11-05-1140.svg.crswap",
-    "Excalidraw/Drawing 2026-11-09 15.08.10.excalidraw.md",
     "2 - Knowledge/Docker/Images/container.png.crswap",
     "2 - Knowledge/Docker/Images",
     "Excalidraw/Libraries/local-library.excalidrawlib",
     "Excalidraw/Libraries",
     "Untitled.base",
     "Excalidraw",
-    "3 - Projects/Library Management System/Managing Foreign Keys.md",
-    "3 - Projects/Library Management System/Table Relations.canvas",
-    "2 - Knowledge/DSA - Apna College/1. Flow Charts & Pseudo Code.md",
-    "2 - Knowledge/Web Development/Confirm dialogs.md",
-    "2 - Knowledge/Untitled.md",
-    "3 - Projects/Library Management System/Confirm Dialog.md",
+    "3 - Projects/Shelfwise/Table Relations.canvas",
     "5 - Resources/Pasted image 20261031032502.png",
     "5 - Resources/Pasted image 20261014084104.png",
     "5 - Resources/Pasted image 20261014083922.png",
     "5 - Resources/Pasted image 20261014082453.png",
     "3 - Projects/Untitled.canvas",
-    "3 - Projects/CTDI Air Pollution/4 - Results/Figures/fig_06_missing_by_hour_year.png",
-    "3 - Projects/CTDI Air Pollution/4 - Results/Figures/fig_09_missing_proportion_by_station_pie.png",
-    "3 - Projects/CTDI Air Pollution/4 - Results/Figures/fig_08_missing_proportion_by_pollutant_pie.png",
-    "3 - Projects/CTDI Air Pollution/4 - Results/Figures/fig_07_missing_proportion_by_hour_pie.png"
+    "3 - Projects/CTDI/4 - Results/Figures/fig_06_missing_by_hour_year.png",
+    "3 - Projects/CTDI/4 - Results/Figures/fig_09_missing_proportion_by_station_pie.png",
+    "3 - Projects/CTDI/4 - Results/Figures/fig_08_missing_proportion_by_pollutant_pie.png",
+    "3 - Projects/CTDI/4 - Results/Figures/fig_07_missing_proportion_by_hour_pie.png"
   ]
 }

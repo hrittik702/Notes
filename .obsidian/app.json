@@ -18,5 +18,6 @@
     "margin": "0",
     "downscalePercent": 80
   },
-  "settingsPopoutWindow": false
+  "settingsPopoutWindow": false,
+  "trashOption": "none"
 }

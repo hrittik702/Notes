@@ -41,10 +41,10 @@
   "6 - Ideas": "LiLightbulb",
   "7 - Daily Notes": "LiCalendarPlus",
   "3 - Projects": "LiLollipop",
-  "3 - Projects/CTDI Air Pollution/2 - Research": "LiNewspaper",
-  "3 - Projects/CTDI Air Pollution/1 - Planning": "LiNotebookTabs",
-  "3 - Projects/CTDI Air Pollution/3 - Work": "LiWorkflow",
-  "3 - Projects/CTDI Air Pollution/4 - Results": "LiChevronDownCircle",
   "2 - Knowledge/Programming/JavaScript": "FabJs",
-  "2 - Knowledge/Programming/C++": "LiCodeXml"
+  "2 - Knowledge/Programming/C++": "LiCodeXml",
+  "3 - Projects/CTDI/1 - Planning": "LiNotebookTabs",
+  "3 - Projects/CTDI/2 - Research": "LiNewspaper",
+  "3 - Projects/CTDI/3 - Work": "LiWorkflow",
+  "3 - Projects/CTDI/4 - Results": "LiChevronDownCircle"
 }
