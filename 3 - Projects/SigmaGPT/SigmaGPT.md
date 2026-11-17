@@ -18,6 +18,8 @@ created: 2026-11-16
   [[16 November, 2026 - Monday#^p-20261116205552-09e2]]
 - 16 Nov: Documented bug: [[Nothing]].
   Source: [[16 November, 2026 - Monday]]
+- 17 Nov 2026: Implemented authentication.
+  [[17 November, 2026 - Tuesday#^p-20261117064921-4793]]
 
 ## Important Milestones
 

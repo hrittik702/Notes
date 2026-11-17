@@ -18,12 +18,15 @@ created: 2026-11-16
   Source: [[16 November, 2026 - Monday]]
 - 16 Nov: Documented implementation: [[Finsh It]].
   Source: [[16 November, 2026 - Monday]]
+- 17 Nov: Documented bug: [[Hello]].
+  Source: [[17 November, 2026 - Tuesday]]
 
 ## Important Milestones
 
 ## Open Issues
 
 - [[Incomplete Routes]]
+- [[Hello]]
 
 ## Technical Documentation
 
