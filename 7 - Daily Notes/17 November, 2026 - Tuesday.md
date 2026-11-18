@@ -20,6 +20,8 @@ tags:
 
 ## `:LiClipboardList:` Tasks
 
+- [ ] Make  the Library Management System Complete
+
 
 ## `:LiLogs:` Day Log
 
@@ -51,4 +53,10 @@ tags:
 
 - 06:49 [PROJECT] [[SigmaGPT]] Implemented authentication.
 - 07:15 [PROJECT] [[Library Management System]] Documented bug: [[Hello]].
+- 11:53 [PROJECT] [[Library Management System]] Return book route doesn't exist.
+  ^p-20261117115339-2901
+- 11:55 [PROJECT] [[Library Management System]] Overdure Books route doesn't exist.
+  ^p-20261117115524-5a70
+- 11:57 [PROJECT] [[Library Management System]] ℂurrent Loans route doesn't exist.
+  ^p-20261117115727-5d33
 

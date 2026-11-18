@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "54b3ce217b172e81",
+        "id": "d4343ca403f42b22",
         "type": "tabs",
         "children": [
           {
-            "id": "817df63607e0bb89",
+            "id": "74414044011416d8",
             "type": "leaf",
             "state": {
               "type": "markdown",
@@ -83,7 +83,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 266.0176200866699
+    "width": 266.0176200866699,
+    "collapsed": true
   },
   "right": {
     "id": "2c567c971b63e360",
@@ -226,10 +227,11 @@
       "obsidian-excalidraw-plugin:New drawing": false
     }
   },
-  "active": "817df63607e0bb89",
+  "active": "74414044011416d8",
   "lastOpenFiles": [
-    "3 - Projects/Shelfwise/Bugs/Hello.md",
+    "3 - Projects/Shelfwise/Library Management System.md",
     "7 - Daily Notes/17 November, 2026 - Tuesday.md",
+    "3 - Projects/Shelfwise/Bugs/Hello.md",
     "7 - Daily Notes/16 November, 2026 - Monday.md",
     "Finsh It.md",
     "3 - Projects/Stayly/99 Archive/README.md",
@@ -253,7 +255,6 @@
     "2 - Knowledge/Databases/DBMS U05 - Concurrency Control.md",
     "2 - Knowledge/Databases/DBMS U01 - Foundations and ER Modeling.md",
     "2 - Knowledge/Docker/Docker - Containerization.md",
-    "2 - Knowledge/Linux/Terminal Productivity Hacks.md",
     "2 - Knowledge/Docker/Images/Container.svg",
     "Clippings",
     "3 - Projects/SigmaGPT",
