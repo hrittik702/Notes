@@ -754,22 +754,22 @@ Existing backup behavior is independent of the new capture commands.
 
 The recommended way to use this system is:
 
-|Activity|Command|
-|---|---|
-|Capture a thought|`note "text"`|
-|Capture an idea|`note idea "text"`|
-|Capture an algorithm|`note algo "text"`|
-|Save a useful link|`note link URL "description"`|
-|Capture code|`note code cpp "title"`|
-|Add a task|`todo "task"`|
-|Record project progress|`note project "Project" "Progress"`|
-|Document implementation|`note project "Project" detail`|
-|Record a bug|`note project "Project" bug`|
-|Record an architecture decision|`note project "Project" decision`|
-|Review today's captures|`note today`|
-|Find old information|`note search "keyword"`|
-|Review project history|Open the Project Hub|
-|Repair missing project activity entries|`note project sync`|
+| Activity                                | Command                             |
+| --------------------------------------- | ----------------------------------- |
+| Capture a thought                       | `note "text"`                       |
+| Capture an idea                         | `note idea "text"`                  |
+| Capture an algorithm                    | `note algo "text"`                  |
+| Save a useful link                      | `note link URL "description"`       |
+| Capture code                            | `note code cpp "title"`             |
+| Add a task                              | `todo "task"`                       |
+| Record project progress                 | `note project "Project" "Progress"` |
+| Document implementation                 | `note project "Project" detail`     |
+| Record a bug                            | `note project "Project" bug`        |
+| Record an architecture decision         | `note project "Project" decision`   |
+| Review today's captures                 | `note today`                        |
+| Find old information                    | `note search "keyword"`             |
+| Review project history                  | Open the Project Hub                |
+| Repair missing project activity entries | `note project sync`                 |
 
 ## Weekly Review
 

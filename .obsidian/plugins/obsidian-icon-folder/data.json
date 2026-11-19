@@ -34,17 +34,15 @@
     "debugMode": false,
     "useInternalPlugins": false
   },
-  "0 - Inbox": "LiInbox",
-  "1 - MOCs": "LiLayoutDashboard",
-  "2 - Knowledge": "LiBookOpen",
-  "5 - Resources": "LiBookmarkPlus",
-  "6 - Ideas": "LiLightbulb",
-  "7 - Daily Notes": "LiCalendarPlus",
-  "3 - Projects": "LiLollipop",
-  "2 - Knowledge/Programming/JavaScript": "FabJs",
-  "2 - Knowledge/Programming/C++": "LiCodeXml",
-  "3 - Projects/CTDI/1 - Planning": "LiNotebookTabs",
-  "3 - Projects/CTDI/2 - Research": "LiNewspaper",
-  "3 - Projects/CTDI/3 - Work": "LiWorkflow",
-  "3 - Projects/CTDI/4 - Results": "LiChevronDownCircle"
+  "Daily Notes": "LiCalendarPlus",
+  "Resources": "LiBookmarkPlus",
+  "Projects": "LiLollipop",
+  "Projects/CTDI/1 - Planning": "LiNotebookTabs",
+  "Projects/CTDI/2 - Research": "LiNewspaper",
+  "Projects/CTDI/3 - Work": "LiWorkflow",
+  "Projects/CTDI/4 - Results": "LiChevronDownCircle",
+  "Knowledge": "LiBookOpen",
+  "Knowledge/Programming/C++": "LiCodeXml",
+  "Knowledge/Programming/JavaScript": "FabJs",
+  "MOCs": "LiLayoutDashboard"
 }
