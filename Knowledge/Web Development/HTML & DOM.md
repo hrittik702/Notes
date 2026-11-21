@@ -22,6 +22,6 @@ Core foundation of web rendering, accessibility (a11y), and interactive web UI d
 
 ## Related Concepts
 
-- [[Modern CSS & Layouts|Modern CSS & Layouts]]
+- [[U2 - Modern CSS & Layouts|Modern CSS & Layouts]]
 - [[JavaScript Core|JavaScript Core]]
 - [[Web Development|Web Development MOC]]

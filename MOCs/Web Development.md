@@ -17,7 +17,7 @@ Client (Browser) <─── HTTP / REST ───> Server (Node.js/Express) <─
 ## Frontend Technologies
 
 - [[HTML & DOM|HTML & DOM]] — Document structure, semantic elements, and browser rendering tree.
-- [[Modern CSS & Layouts|Modern CSS & Layouts]] — Flexbox, CSS Grid, media queries, print stylesheets.
+- [[U2 - Modern CSS & Layouts|Modern CSS & Layouts]] — Flexbox, CSS Grid, media queries, print stylesheets.
 - [[JavaScript Core|Client-Side JavaScript]] — DOM manipulation, event handling, and fetch API.
 
 ## Backend Technologies
