@@ -11,14 +11,17 @@
             "id": "0daf1531cad538fd",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "canvas",
               "state": {
-                "file": "Knowledge/Web Development/U2 - Modern CSS & Layouts.md",
-                "mode": "source",
-                "source": false
+                "file": "Projects/Shelfwise/Table Relations.canvas",
+                "viewState": {
+                  "x": 2595.119351748917,
+                  "y": -1.8732201917041493,
+                  "zoom": -1.414501628609299
+                }
               },
-              "icon": "lucide-file",
-              "title": "U2 - Modern CSS & Layouts"
+              "icon": "lucide-layout-dashboard",
+              "title": "Table Relations"
             }
           }
         ]
@@ -83,7 +86,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 226.2862548828125
+    "width": 226.2862548828125,
+    "collapsed": true
   },
   "right": {
     "id": "2c567c971b63e360",
@@ -193,7 +197,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 259.4791259765625
+    "width": 259.4791259765625,
+    "collapsed": true
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -211,10 +216,15 @@
       "templater-obsidian:Templater": false
     }
   },
-  "active": "837e5b89e0149034",
+  "active": "0daf1531cad538fd",
   "lastOpenFiles": [
-    "Knowledge/Web Development/Node.js Runtime.md",
+    "Projects/Shelfwise/Library Management System - Problem Statement for Students.md",
+    "Projects/Shelfwise/Managing Foreign Keys.md",
+    "Projects/Shelfwise/New.md",
+    "Projects/Shelfwise/Schema Design.md",
     "Knowledge/Web Development/U2 - Modern CSS & Layouts.md",
+    "Projects/Shelfwise/RoadMap.md",
+    "Knowledge/Web Development/Node.js Runtime.md",
     "Knowledge/Web Development/HTML & DOM.md",
     "Knowledge/Web Development/EJS Templating.md",
     "Clippings/Google Summer of Code Timeline.md",
@@ -235,11 +245,6 @@
     "MOCs/Databases.md",
     "MOCs/Web Development.md",
     "MOCs/Programming.md",
-    "MOCs/Linux.md",
-    "MOCs/Home.md",
-    "MOCs/DSA.md",
-    "Inbox/SIH - Attendance System.md",
-    "Inbox/React Js Overview.md",
     "Knowledge/Docker/Images/Container.svg",
     "Projects/SigmaGPT",
     "2 - Knowledge/Docker/Images/Container.svg.crswap",
