@@ -15,8 +15,8 @@
               "state": {
                 "file": "Projects/Shelfwise/Table Relations.canvas",
                 "viewState": {
-                  "x": 2595.119351748917,
-                  "y": -1.8732201917041493,
+                  "x": 1232.816471953488,
+                  "y": 70.89891619979471,
                   "zoom": -1.414501628609299
                 }
               },
@@ -86,8 +86,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 226.2862548828125,
-    "collapsed": true
+    "width": 226.2862548828125
   },
   "right": {
     "id": "2c567c971b63e360",
