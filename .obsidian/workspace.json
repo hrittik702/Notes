@@ -11,17 +11,14 @@
             "id": "0daf1531cad538fd",
             "type": "leaf",
             "state": {
-              "type": "canvas",
+              "type": "markdown",
               "state": {
-                "file": "Projects/Shelfwise/Table Relations.canvas",
-                "viewState": {
-                  "x": 1232.816471953488,
-                  "y": 70.89891619979471,
-                  "zoom": -1.414501628609299
-                }
+                "file": "Daily Notes/18 November, 2026 - Wednesday.md",
+                "mode": "source",
+                "source": false
               },
-              "icon": "lucide-layout-dashboard",
-              "title": "Table Relations"
+              "icon": "lucide-file",
+              "title": "18 November, 2026 - Wednesday"
             }
           }
         ]
@@ -217,6 +214,7 @@
   },
   "active": "0daf1531cad538fd",
   "lastOpenFiles": [
+    "Projects/Shelfwise/Table Relations.canvas",
     "Projects/Shelfwise/Library Management System - Problem Statement for Students.md",
     "Projects/Shelfwise/Managing Foreign Keys.md",
     "Projects/Shelfwise/New.md",
@@ -243,7 +241,6 @@
     "MOCs/Projects.md",
     "MOCs/Databases.md",
     "MOCs/Web Development.md",
-    "MOCs/Programming.md",
     "Knowledge/Docker/Images/Container.svg",
     "Projects/SigmaGPT",
     "2 - Knowledge/Docker/Images/Container.svg.crswap",
@@ -255,7 +252,6 @@
     "Excalidraw/Libraries",
     "Untitled.base",
     "Excalidraw",
-    "Projects/Shelfwise/Table Relations.canvas",
     "Resources/Pasted image 20261031032502.png",
     "Resources/Pasted image 20261014084104.png",
     "Resources/Pasted image 20261014083922.png",
