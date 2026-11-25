@@ -1,0 +1,227 @@
+{
+  "main": {
+    "id": "85615698e5ea7bb5",
+    "type": "split",
+    "children": [
+      {
+        "id": "e2885d5aa882a26c",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0236a2140fa46de2",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Terminal Note.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Terminal Note"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "8f394acc27f2db5e",
+    "type": "mobile-drawer",
+    "children": [
+      {
+        "id": "b54a35f3bae94930",
+        "type": "leaf",
+        "state": {
+          "type": "file-explorer",
+          "state": {
+            "sortOrder": "alphabetical",
+            "autoReveal": false,
+            "showSearch": false,
+            "searchQuery": ""
+          },
+          "icon": "lucide-folder-closed",
+          "title": "Files"
+        }
+      },
+      {
+        "id": "fa5343e6e7d00d85",
+        "type": "leaf",
+        "state": {
+          "type": "search",
+          "state": {
+            "query": "",
+            "matchingCase": false,
+            "explainSearch": false,
+            "collapseAll": false,
+            "extraContext": false,
+            "sortOrder": "alphabetical"
+          },
+          "icon": "lucide-search",
+          "title": "Search"
+        }
+      },
+      {
+        "id": "a6ab83d01162b2f1",
+        "type": "leaf",
+        "state": {
+          "type": "tag",
+          "state": {
+            "sortOrder": "frequency",
+            "useHierarchy": true,
+            "showSearch": false,
+            "searchQuery": ""
+          },
+          "icon": "lucide-tags",
+          "title": "Tags"
+        }
+      },
+      {
+        "id": "a6cf870a3da615d3",
+        "type": "leaf",
+        "state": {
+          "type": "all-properties",
+          "state": {
+            "sortOrder": "frequency",
+            "showSearch": false,
+            "searchQuery": ""
+          },
+          "icon": "lucide-archive",
+          "title": "All properties"
+        }
+      },
+      {
+        "id": "92388c7215bb52b9",
+        "type": "leaf",
+        "state": {
+          "type": "bookmarks",
+          "state": {
+            "showSearch": false,
+            "searchQuery": ""
+          },
+          "icon": "lucide-bookmark",
+          "title": "Bookmarks"
+        }
+      }
+    ],
+    "currentTab": 0
+  },
+  "right": {
+    "id": "070d9cf722adb4df",
+    "type": "mobile-drawer",
+    "children": [
+      {
+        "id": "19389b8e7f81ae75",
+        "type": "leaf",
+        "state": {
+          "type": "backlink",
+          "state": {
+            "file": "Terminal Note.md",
+            "collapseAll": false,
+            "extraContext": false,
+            "sortOrder": "alphabetical",
+            "showSearch": false,
+            "searchQuery": "",
+            "backlinkCollapsed": false,
+            "unlinkedCollapsed": true
+          },
+          "icon": "links-coming-in",
+          "title": "Backlinks"
+        }
+      },
+      {
+        "id": "efbf00da6ce50401",
+        "type": "leaf",
+        "state": {
+          "type": "outgoing-link",
+          "state": {
+            "file": "Terminal Note.md",
+            "linksCollapsed": false,
+            "unlinkedCollapsed": true
+          },
+          "icon": "links-going-out",
+          "title": "Outgoing links"
+        }
+      },
+      {
+        "id": "57d6b145e10030f4",
+        "type": "leaf",
+        "state": {
+          "type": "outline",
+          "state": {
+            "file": "Terminal Note.md",
+            "followCursor": false,
+            "showSearch": false,
+            "searchQuery": ""
+          },
+          "icon": "lucide-list",
+          "title": "Outline"
+        }
+      }
+    ],
+    "currentTab": 0
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false,
+      "code-space:Open code space dashboard": false,
+      "templater-obsidian:Templater": false
+    }
+  },
+  "active": "0236a2140fa46de2",
+  "lastOpenFiles": [
+    "GSOC Organizations.md",
+    "Resources/Pasted image 20261014082453.png",
+    "Daily Notes/18 November, 2026 - Wednesday.md",
+    "Bloom Filter.md",
+    "Terminal Note.md",
+    "Daily Notes/Templates/Project Update.md",
+    "Daily Notes/Templates/Idea.md",
+    "Daily Notes/Templates/Daily Note.md",
+    "Daily Notes/Templates/Learning Note.md",
+    "Daily Notes/05 October, 2026 - Monday.md",
+    "Daily Notes/17 November, 2026 - Tuesday.md",
+    "Daily Notes/13 November, 2026 - Friday.md",
+    "Daily Notes/16 November, 2026 - Monday.md",
+    "Daily Notes/06 October, 2026 - Tuesday.md",
+    "Daily Notes/12 November, 2026 - Thursday.md",
+    "Daily Notes/Templates",
+    "Daily Notes",
+    "MOCs/Web Development.md",
+    "MOCs/Programming.md",
+    "MOCs/Linux.md",
+    "MOCs/Projects.md",
+    "MOCs/DSA.md",
+    "MOCs/Databases.md",
+    "MOCs",
+    "Clippings/Google Summer of Code Timeline.md",
+    "Clippings",
+    "Knowledge/Programming/C++/Boilerplate Code.md",
+    "Knowledge/Programming/JavaScript/JavaScript Part 3.md",
+    "Knowledge/Programming/JavaScript/JavaScript Part 6.md",
+    "Knowledge/Programming/JavaScript/JavaScript syntax and fundamentals.md",
+    "Knowledge/Docker/Images/Container.svg",
+    "Knowledge/Programming/C++",
+    "Knowledge/Programming/JavaScript",
+    "Knowledge/Docker/Images",
+    "Knowledge/Web Development",
+    "Knowledge/Git & GitHub",
+    "Knowledge/Programming",
+    "Projects/CTDI/4 - Results/Figures/fig_07_missing_proportion_by_hour_pie.png",
+    "Projects/CTDI/4 - Results/Figures/fig_06_missing_by_hour_year.png",
+    "Projects/CTDI/4 - Results/Figures/fig_08_missing_proportion_by_pollutant_pie.png",
+    "Projects/CTDI/4 - Results/Figures/fig_09_missing_proportion_by_station_pie.png",
+    "Projects/CTDI/3 - Work/Dataset/air - missing by hour year.png",
+    "Projects/CTDI/3 - Work/Dataset/air - station vs missing.png",
+    "Projects/CTDI/3 - Work/Dataset/air - pollution hour vs missing.png",
+    "Projects/CTDI/3 - Work/Dataset/air - pollutant by missing.png",
+    "Projects/Shelfwise/Table Relations.canvas"
+  ]
+}

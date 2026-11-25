@@ -24,9 +24,6 @@
     "TQ_show_task_count": "checkbox",
     "TQ_show_toolbar": "checkbox",
     "TQ_show_tree": "checkbox",
-    "TQ_show_urgency": "checkbox",
-    "Update Date": "datetime",
-    "domain": "text",
-    "status": "multitext"
+    "TQ_show_urgency": "checkbox"
   }
 }

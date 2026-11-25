@@ -1,0 +1,5 @@
+# This directory is a Syncthing folder marker.
+# Do not delete.
+
+folderID: egki7-zdyaz
+created: 2026-11-25T08:27:09+05:30
