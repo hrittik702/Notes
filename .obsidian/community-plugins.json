@@ -2,7 +2,6 @@
   "code-space",
   "code-styler",
   "colored-tags",
-  "editing-toolbar",
   "obsidian-file-color",
   "file-explorer-note-count",
   "file-explorer-plus",
@@ -12,5 +11,6 @@
   "obsidian-style-settings",
   "ninja-cursor",
   "inline-callouts",
-  "obsidian-icon-folder"
+  "obsidian-icon-folder",
+  "daily-note-tomorrow"
 ]

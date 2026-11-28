@@ -269,6 +269,10 @@ note --tasks
 
 These commands are read-only. They do not create a daily note when today's note does not exist.
 
+### Planning Tomorrow
+
+Add a checkbox under **Tomorrow** in Obsidian, or run `todo tomorrow "Task description"`. Run `todo tomorrow` to review those plans today. The next day's Tasks section and `todo` list show the original checkbox. Completing the task updates the note where you planned it.
+
 ## 3.3 Complete Tasks
 
 Complete a matching task:
@@ -612,7 +616,7 @@ remain supported.
 
 The CLI does not rename historical headings or automatically migrate old captures.
 
-The existing seven-section Daily Note structure remains intact.
+New daily notes use three sections: Tasks, Notes, and Tomorrow. Existing daily notes retain their original headings.
 
 Tasks stay in the dedicated Tasks section.
 
@@ -831,7 +835,7 @@ The Terminal Notes CLI follows these principles:
 |Task command|`~/.local/bin/todo`|
 |Obsidian vault|`~/Desktop/Notes`|
 |Project directory|`3 - Projects/`|
-|Daily Notes directory|`7 - Daily Notes/`|
+|Daily Notes directory|`Daily Notes/`|
 |Primary capture destination|Today's Daily Note|
 |Project history destination|Corresponding Project Hub|
 

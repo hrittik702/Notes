@@ -1,0 +1,9 @@
+{
+  "id": "daily-note-tomorrow",
+  "name": "Daily Note Tomorrow",
+  "version": "1.0.0",
+  "minAppVersion": "1.13.1",
+  "description": "Show the previous day's Tomorrow checkboxes in a daily note.",
+  "author": "Local vault",
+  "isDesktopOnly": false
+}

@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Knowledge/Databases/DBMS - Structured Query Language.md",
+                "file": "Daily Notes/27 November, 2026 - Friday.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "DBMS - Structured Query Language"
+              "title": "27 November, 2026 - Friday"
             }
           }
         ]
@@ -214,9 +214,9 @@
   },
   "active": "0daf1531cad538fd",
   "lastOpenFiles": [
-    "Knowledge/Databases/DBMS - SQL Joins.md",
-    "Knowledge/Databases/DBMS - Structured Query Language.md",
     "Daily Notes/18 November, 2026 - Wednesday.md",
+    "Knowledge/Databases/DBMS - Structured Query Language.md",
+    "Knowledge/Databases/DBMS - SQL Joins.md",
     "Projects/Shelfwise/Table Relations.canvas",
     "Projects/Shelfwise/Library Management System - Problem Statement for Students.md",
     "Projects/Shelfwise/Managing Foreign Keys.md",
