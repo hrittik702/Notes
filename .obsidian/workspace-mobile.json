@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Knowledge/Docker/Docker - Containerization.md",
+                "file": "Knowledge/Databases/DBMS - Structured Query Language.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Docker - Containerization"
+              "title": "DBMS - Structured Query Language"
             }
           }
         ]
@@ -117,7 +117,7 @@
         "state": {
           "type": "backlink",
           "state": {
-            "file": "Knowledge/Docker/Docker - Containerization.md",
+            "file": "Knowledge/Databases/DBMS - Structured Query Language.md",
             "collapseAll": false,
             "extraContext": false,
             "sortOrder": "alphabetical",
@@ -180,8 +180,10 @@
   },
   "active": "0236a2140fa46de2",
   "lastOpenFiles": [
-    "Daily Notes/18 November, 2026 - Wednesday.md",
+    "Projects/CTDI/CTDI Air Pollution.md",
     "Knowledge/Databases/DBMS - Structured Query Language.md",
+    "Knowledge/Docker/Docker - Containerization.md",
+    "Daily Notes/18 November, 2026 - Wednesday.md",
     "Bloom Filter.md",
     "Resources/Pasted image 20261014082453.png",
     "GSOC Organizations.md",
@@ -209,8 +211,6 @@
     "Clippings",
     "Knowledge/Programming/C++/Boilerplate Code.md",
     "Knowledge/Programming/JavaScript/JavaScript Part 3.md",
-    "Knowledge/Programming/JavaScript/JavaScript Part 6.md",
-    "Knowledge/Programming/JavaScript/JavaScript syntax and fundamentals.md",
     "Knowledge/Docker/Images/Container.svg",
     "Knowledge/Programming/C++",
     "Knowledge/Programming/JavaScript",
