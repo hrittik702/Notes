@@ -10,11 +10,9 @@ tags:
 
 ```daily-tomorrow
 ```
-- [ ] tommorow
 
 ## Notes
 
 ## Tomorrow
 
 <!-- Add a checkbox here to show it under Tasks in the next day's note. -->
-- [ ] Complete 2 LeetCode Problems

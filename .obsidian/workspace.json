@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Projects/CTDI/1 - Planning/Decisions.md",
+                "file": "Bloom Filter.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Decisions"
+              "title": "Bloom Filter"
             }
           }
         ]
@@ -214,6 +214,7 @@
   },
   "active": "0daf1531cad538fd",
   "lastOpenFiles": [
+    "Projects/CTDI/1 - Planning/Decisions.md",
     "Projects/CTDI/1 - Planning/Goals & Objectives.md",
     "Projects/CTDI/1 - Planning/Research Questions & Hypotheses.md",
     "Projects/CTDI/3 - Work/Preprocessing/Cleaning, Translation & Validation Rules.md",
@@ -241,7 +242,6 @@
     "Projects/Stayly/Roadmap.md",
     "Projects/Stayly/Feature Verification.md",
     "Projects/Stayly/Development Notes.md",
-    "Projects/Stayly/99 Archive/README.md",
     "Knowledge/Docker/Images/Container.svg",
     "Projects/SigmaGPT",
     "2 - Knowledge/Docker/Images/Container.svg.crswap",

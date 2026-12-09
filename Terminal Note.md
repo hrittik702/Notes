@@ -1,27 +1,23 @@
 ---
-
-type: documentation  
-category: personal-workflow  
-title: Terminal Notes CLI - User Guide  
-version: 1.0.1  
+type: documentation
+category: personal-workflow
+title: Terminal Notes CLI - User Guide
+version: 1.0.1
 tags:
+  - obsidian
 
-- obsidian
-    
-- terminal
-    
-- note-taking
-    
-- productivity
-    
+  - terminal
 
+  - note-taking
+
+  - productivity
 ---
 
 # Terminal Notes CLI - User Guide
 
 > [!abstract] Overview  
 > The Terminal Notes CLI is a terminal-based capture system integrated with my Obsidian vault. It allows me to quickly capture ideas, algorithms, code snippets, useful links, learning notes, tasks, and project progress without opening the Obsidian GUI.
-> 
+>
 > Daily Notes act as the chronological record of my activities. Project Hubs maintain a project-oriented history of important progress. Obsidian remains the primary knowledge-management workspace.
 
 ## 1. Workflow Architecture
@@ -135,6 +131,7 @@ The link is stored as a clickable Markdown link.
 The CLI validates URL schemes and escapes descriptions for safe Markdown insertion.
 
 Supported schemes include:
+""
 
 - `http://`
 - `https://`
@@ -196,8 +193,8 @@ Using a heredoc:
 ```markdown
 note code cpp "Binary Search" <<'EOF'
 int binarySearch(vector<int>& arr, int target) {
-    int left = 0;
-    int right = arr.size() - 1;
+int left = 0;
+int right = arr.size() - 1;
 
     while (left <= right) {
         int mid = left + (right - left) / 2;
@@ -212,6 +209,7 @@ int binarySearch(vector<int>& arr, int target) {
     }
 
     return -1;
+
 }
 EOF
 ```
@@ -308,11 +306,8 @@ The CLI does not arbitrarily select the first Markdown file inside a project dir
 Project Hub resolution uses:
 
 1. Explicit durable project-Hub mapping.
-    
 2. Canonical project-named Markdown document.
-    
 3. A unique Markdown document containing the established `type: project` marker.
-    
 
 Ambiguous or missing Hubs require explicit user selection or creation.
 
@@ -496,7 +491,7 @@ Destination:
 ```markdown
 Mocha/
 └── Bugs/
-    └── Empty Configuration Handling.md
+└── Empty Configuration Handling.md
 ```
 
 Use this for important bugs, debugging investigations, and documented resolutions.
@@ -782,21 +777,13 @@ The system is designed around manual weekly review.
 A suggested routine:
 
 1. Read the past week's Daily Notes.
-    
 2. Identify useful ideas and learning discoveries.
-    
 3. Turn important algorithms and programming explanations into permanent knowledge notes.
-    
 4. Review project activity logs.
-    
 5. Update project priorities and status manually.
-    
 6. Document important technical decisions.
-    
 7. Decide which ideas deserve implementation.
-    
 8. Prepare priorities for the next week.
-    
 
 Automatic categorization, automatic note promotion, automatic task rollover, and automatic weekly analysis are intentionally not part of this workflow.
 
@@ -807,37 +794,29 @@ Automatic categorization, automatic note promotion, automatic task rollover, and
 The Terminal Notes CLI follows these principles:
 
 1. **Capture first:** Recording information should take minimal effort.
-    
 2. **Daily Notes are chronological:** Everything captured during the day has an original record.
-    
 3. **Project Hubs provide context:** Important project progress is accessible independently of daily chronology.
-    
 4. **Detailed documentation is on-demand:** Editors open only when explicitly requested.
-    
 5. **Obsidian remains the knowledge workspace:** The CLI complements rather than replaces it.
-    
 6. **Source code belongs in Git:** Markdown documentation is not a replacement for project repositories.
-    
 7. **No automatic organization without permission:** The user decides what deserves permanent documentation.
-    
 8. **Data safety before convenience:** Failed secondary writes must not silently discard the primary capture.
-    
 
 ---
 
 # 12. Version Information
 
-|Item|Value|
-|---|---|
-|CLI|Terminal Notes|
-|Version|1.0.1|
-|Primary executable|`~/.local/bin/note`|
-|Task command|`~/.local/bin/todo`|
-|Obsidian vault|`~/Desktop/Notes`|
-|Project directory|`3 - Projects/`|
-|Daily Notes directory|`Daily Notes/`|
-|Primary capture destination|Today's Daily Note|
-|Project history destination|Corresponding Project Hub|
+| Item                        | Value                     |
+| --------------------------- | ------------------------- |
+| CLI                         | Terminal Notes            |
+| Version                     | 1.0.1                     |
+| Primary executable          | `~/.local/bin/note`       |
+| Task command                | `~/.local/bin/todo`       |
+| Obsidian vault              | `~/Desktop/Notes`         |
+| Project directory           | `3 - Projects/`           |
+| Daily Notes directory       | `Daily Notes/`            |
+| Primary capture destination | Today's Daily Note        |
+| Project history destination | Corresponding Project Hub |
 
 **Version 1.0.1 status:** Accepted after implementation and verification.
 

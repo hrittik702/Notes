@@ -19,8 +19,8 @@ tags:
 
 ## `:LiClipboardList:` Tasks
 
-- [ ] Complete React JS Module 3 of Apna College. ⏫ 
-- [ ] Complete Stayly Game by today ⏫ 
+- [x] Complete React JS Module 3 of Apna College. ⏫ ✅ 2026-12-08
+- [x] Complete Stayly Game by today ⏫ ✅ 2026-12-08
 - [ ] DAA Assignment & Lab File
 - [ ] Complete Stayly Project
 
