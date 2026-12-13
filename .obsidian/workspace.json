@@ -13,15 +13,44 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Bloom Filter.md",
+                "file": "Knowledge/Docker/Docker - Containerization.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Bloom Filter"
+              "title": "Docker - Containerization"
+            }
+          },
+          {
+            "id": "63289e72eb713d71",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "CTDI Project.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "CTDI Project"
+            }
+          },
+          {
+            "id": "45bcfc3db70af8c6",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Noise.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Noise"
             }
           }
-        ]
+        ],
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -212,8 +241,12 @@
       "templater-obsidian:Templater": false
     }
   },
-  "active": "0daf1531cad538fd",
+  "active": "45bcfc3db70af8c6",
   "lastOpenFiles": [
+    "CTDI Project.md",
+    "Noise.md",
+    "Knowledge/Docker/Docker - Containerization.md",
+    "Bloom Filter.md",
     "Projects/CTDI/1 - Planning/Decisions.md",
     "Projects/CTDI/1 - Planning/Goals & Objectives.md",
     "Projects/CTDI/1 - Planning/Research Questions & Hypotheses.md",
@@ -238,10 +271,6 @@
     "GSOC Organizations.md",
     "Clippings",
     "Projects/Stayly/Stayly Architecture.md",
-    "Projects/Stayly/Stayly - Airbnb Clone.md",
-    "Projects/Stayly/Roadmap.md",
-    "Projects/Stayly/Feature Verification.md",
-    "Projects/Stayly/Development Notes.md",
     "Knowledge/Docker/Images/Container.svg",
     "Projects/SigmaGPT",
     "2 - Knowledge/Docker/Images/Container.svg.crswap",

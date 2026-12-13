@@ -22,7 +22,6 @@ tags:
 
 ## `:LiClipboardList:` Tasks
 
-- [ ] Make  the Library Management System Complete
 
 
 ## `:LiLogs:` Day Log

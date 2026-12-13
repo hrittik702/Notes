@@ -30,4 +30,3 @@ tags:
 
 ## `:LiClipboardList:` Tasks
 
-- [ ] Complete-DBMS

@@ -11,7 +11,6 @@ tags:
 ```daily-tomorrow
 ```
 - [x] tommorow
-- [ ] Complete 2 LeetCode Problems
 
 ## Notes
 
