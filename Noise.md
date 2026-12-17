@@ -32,7 +32,7 @@ In a simplified mathematical representation:
 
 \[ \underbrace{x_{\text{noisy}}}_{\text{Corrupted data}}= \underbrace{x_{\text{clean}}}_{\text{Original data}}+ \underbrace{\epsilon}_{\text{Random noise}} \]
 
-## **2. What is Gaussian noise?**
+## **2. What is Gaussian noise?** 
 
 Diffusion models generally use **Gaussian noise**, which means random numbers sampled from a normal distribution.
 

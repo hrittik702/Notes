@@ -1,10 +1,11 @@
 {
-  "accentColor": "#7AA2F7",
+  "accentColor": "#E8DE7E",
   "enabledCssSnippets": [
-    "mermaid-2"
+    "mermaid-2",
+    "vercel-golden-dark"
   ],
   "textFontFamily": "Inter",
-  "monospaceFontFamily": "JetBrains Mono",
+  "monospaceFontFamily": "JetBrainsMono Nerd Font",
   "cssTheme": "",
   "interfaceFontFamily": "Inter",
   "showRibbon": true,

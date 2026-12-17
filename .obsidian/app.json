@@ -5,10 +5,10 @@
   "readableLineLength": true,
   "showLineNumber": false,
   "strictLineBreaks": false,
-  "promptDelete": false,
+  "promptDelete": true,
   "alwaysUpdateLinks": true,
-  "newFileFolderPath": "0 - Inbox",
-  "attachmentFolderPath": "5 - Resources",
+  "newFileFolderPath": "Inbox",
+  "attachmentFolderPath": "Resources/Attachments",
   "useTab": false,
   "tabSize": 2,
   "pdfExportSettings": {
@@ -19,5 +19,6 @@
     "downscalePercent": 80
   },
   "settingsPopoutWindow": false,
-  "trashOption": "none"
+  "trashOption": "local",
+  "newFileLocation": "folder"
 }
