@@ -10,7 +10,7 @@
   "interfaceFontFamily": "Inter",
   "showRibbon": true,
   "showViewHeader": true,
-  "theme": "obsidian",
+  "theme": "moonstone",
   "baseFontSize": 19,
   "baseFontSizeAction": true,
   "nativeMenus": false
