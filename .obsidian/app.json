@@ -5,7 +5,7 @@
   "readableLineLength": true,
   "showLineNumber": false,
   "strictLineBreaks": false,
-  "promptDelete": true,
+  "promptDelete": false,
   "alwaysUpdateLinks": true,
   "newFileFolderPath": "Inbox",
   "attachmentFolderPath": "Resources/Attachments",

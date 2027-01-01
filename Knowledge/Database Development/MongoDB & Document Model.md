@@ -25,5 +25,5 @@ Rapid application prototyping, content management systems, user profiles, and op
 ## Related Concepts
 
 - [[Mongoose ODM|Mongoose ODM]]
-- [[DBMS Fundamentals|DBMS Fundamentals]]
+- [[DBMS U01 - Foundations and ER Modeling#1. Database systems and file processing|DBMS Fundamentals]]
 - [[Stayly - Airbnb Clone|Stayly]]

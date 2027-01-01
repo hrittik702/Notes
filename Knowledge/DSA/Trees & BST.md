@@ -24,5 +24,5 @@ File system directories, parsing syntax trees (ASTs), relational database indexi
 ## Related Concepts
 
 - [[Graph Traversal|Graph Traversal]]
-- [[Database Indexing|Database Indexing]]
+- [[DBMS U02 - Relational Model and SQL#Indexing|Database Indexing]]
 - [[DSA|DSA MOC]]

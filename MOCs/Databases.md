@@ -6,32 +6,21 @@ status: active
 
 # Databases MOC
 
-Navigation for relational database management systems (RDBMS) and document-oriented NoSQL stores.
+## AKTU BCS501 course notes
 
-## Foundations & Theory
+- [[DBMS U01 - Foundations and ER Modeling|Unit I · Foundations and ER Modeling]]
+- [[DBMS U02 - Relational Model and SQL|Unit II · Relational Model and SQL]]
+- [[DBMS U03 - Normalization|Unit III · Normalization]]
+- [[DBMS U04 - Transaction Processing and Recovery|Unit IV · Transaction Processing and Recovery]]
+- [[DBMS U05 - Concurrency Control|Unit V · Concurrency Control]]
 
-- [[DBMS Fundamentals|DBMS Fundamentals]] — ACID transactions, storage engines, durability, write-ahead logging.
-- [[Relational Normalization|Relational Normalization]] — 1NF, 2NF, 3NF, BCNF, functional dependencies.
-- [[Database Indexing|Database Indexing]] — B+ Trees, hash indexes, compound indexes, execution plans.
+## Database development
 
-## Relational Databases (SQL)
+- [[MySQL|MySQL and InnoDB]]
+- [[ShelfWise - SQL Practice|ShelfWise SQL exercises and workflows]]
+- [[MongoDB & Document Model|MongoDB and the document model]]
+- [[Mongoose ODM|Mongoose schemas, validation and middleware]]
 
-- [[SQL Joins|SQL Joins]] — Inner, left, right, full, cross, self-joins and execution mechanics.
-- [[MySQL|MySQL]] — InnoDB engine, MVCC transaction isolation, and B+ Tree clustering.
-- Academic Syllabus: [[DBMS Course Overview|DBMS Course Notes]]
-
-## Class Notes
-
-- [[DBMS Unit 1 - Foundations & ER Modeling]]
-- [[DBMS Unit 2 - Relational Data Model, Relational Languages & SQL]]
-- [[Structured Query Language]]
-- [[DBMS Unit 3 - Normalization]]
-
-## Document Databases (NoSQL)
-
-- [[MongoDB & Document Model|MongoDB & Document Model]] — BSON format, document embedding vs referencing.
-- [[Mongoose ODM|Mongoose ODM]] — Schemas, validation rules, middleware hooks, and aggregation.
-
-## Project Implementations
+## Project implementations
 
 - [[Stayly - Airbnb Clone|Stayly]] — Uses Mongoose schemas for listings, reviews, and user accounts.

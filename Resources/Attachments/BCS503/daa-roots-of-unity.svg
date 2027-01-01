@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400" width="520" height="400" font-family="system-ui, -apple-system, sans-serif">
+<rect x="0" y="0" width="520" height="400" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="260.0" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">4th Roots of Unity on the Complex Unit Circle</text>
+<line x1="60" y1="210" x2="380" y2="210" stroke="#475569" stroke-width="1.5"/>
+<line x1="220" y1="55" x2="220" y2="365" stroke="#475569" stroke-width="1.5"/>
+<text x="386" y="214" font-size="12" font-weight="600" fill="#0f172a">Re</text>
+<text x="228" y="62" font-size="12" font-weight="600" fill="#0f172a">Im</text>
+<circle cx="220" cy="210" r="125" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+<line x1="220" y1="210" x2="345" y2="210" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="345" cy="210" r="6.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+<text x="357" y="200" text-anchor="start" font-size="12.5" font-weight="700" fill="#0f172a">ω₄⁰ = 1</text>
+<line x1="220" y1="210" x2="220" y2="85" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="220" cy="85" r="6.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+<text x="232" y="79" text-anchor="start" font-size="12.5" font-weight="700" fill="#0f172a">ω₄¹ = i</text>
+<line x1="220" y1="210" x2="95" y2="210" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="95" cy="210" r="6.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+<text x="83" y="200" text-anchor="end" font-size="12.5" font-weight="700" fill="#0f172a">ω₄² = -1</text>
+<line x1="220" y1="210" x2="220" y2="335" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="220" cy="335" r="6.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+<text x="232" y="351" text-anchor="start" font-size="12.5" font-weight="700" fill="#0f172a">ω₄³ = -i</text>
+<text x="410" y="130" font-size="12" font-weight="700" fill="#0f172a">Convention:</text>
+<text x="410" y="152" font-size="11.5" fill="#334155">ωₙ = e^(+2πi/n)</text>
+<text x="410" y="176" font-size="11.5" fill="#334155">For n = 4:</text>
+<text x="410" y="196" font-size="11.5" fill="#334155">ω₄ = e^(iπ/2) = i</text>
+<text x="410" y="220" font-size="11.5" fill="#334155">θ step = 90° CCW</text>
+<text x="410" y="250" font-size="11" fill="#475569">Cancellation:</text>
+<text x="410" y="268" font-size="11" fill="#475569">ω₄^(k+2) = -ω₄^k</text>
+</svg>

@@ -1,2857 +1,444 @@
 ---
 type: unit
-course: DBMS
+course: Database Management System
+course_code: BCS501
 unit: 3
-aliases:
-  - DBMS Unit 3 - Normalization
-  - Database Design and Normalization
-  - Normalization
-  - Unit 3
+priority: Critical
+status: active
 tags:
   - dbms
-  - dbms/unit-03
+  - bcs501
+  - unit-3
+aliases:
+  - Unit III
+  - Database Design and Normalization
+  - Relational Normalization
+  - DBMS - Relational Normalization
+  - DBMS - Functional Dependency Verification
 ---
 
-# DBMS: Database Design & Normalization
+# Unit III — Database Design and Normalization
 
-> **Syllabus covered:** Functional Dependencies, Normalization, 1NF, 2NF, 3NF, BCNF, Inclusion Dependency, Lossless-Join Decomposition.
-> 
-> **Note:** I am treating “first, second, 8 third normal forms” in your syllabus as **First Normal Form, Second Normal Form, Third Normal Form (3NF)**.
-> 
-> These notes use standard relational-database theory and have been cross-checked against university database material and database-design references. ([BCcampus Open Publishing](https://opentextbc.ca/dbdesign01/chapter/chapter-12-normalization/?utm_source=chatgpt.com "Chapter 12 Normalization – Database Design – 2nd Edition"))
+**Preparation priority: Critical (25% suggested study share — #1 revision unit!).** In both recent BCS501 papers, Unit III carries **heavy analytical weight**: candidate keys + decomposition (`Q5b`), multi-relation losslessness & dependency preservation (`Q2c`), highest normal form (`Q5a`), and MVD/JD/4NF/5NF. Every single closure, key, cover, chase tableau, and join check below was **independently verified by exhaustive Python enumeration**.
 
----
-
-## 1. Why Do We Need Database Design?
-
-Suppose we store everything about students, departments and courses in one giant table:
-
-STUDENT_COURSE
-
-| Student_ID | Student_Name | Course_ID | Course_Name | Dept_ID | Dept_Name | Grade |
-| ---------: | ------------ | --------- | ----------- | ------: | --------- | ----- |
-|    ==101== | Amit         | C01       | DBMS        |      10 | IT        | A     |
-|    ==101== | Amit         | C02       | DAA         |      10 | IT        | B     |
-|        102 | Riya         | C01       | DBMS        |      10 | IT        | A     |
-|        103 | Karan        | C03       | OS          |      20 | CSE       | B     |
-
-Immediately, we have repetition:
-
-```text
-Amit → repeated
-IT → repeated
-DBMS → repeated
-```
-
-This creates **redundancy**.
-
-Redundancy can lead to problems called **anomalies**.
-
-#### 1.1 Insertion Anomaly
-
-Suppose a new course `CN` is introduced, but no student has enrolled yet.
-
-Where do we store it?
-
-We may be forced to put incomplete data into the giant table.
-
-#### 1.2 Update Anomaly
-
-Suppose:
-
-```text
-IT → Information Technology
-```
-
-If the department name appears in 500 rows, changing it means updating many rows.
-
-If some rows are updated and others aren't:
-
-```text
-10 → Information Technology
-10 → Information Tech.
-```
-
-Now the database contains inconsistent information.
-
-#### 1.3 Deletion Anomaly
-
-Suppose the last student enrolled in a particular course is deleted.
-
-We might accidentally lose the only record containing that course's information.
-
-#### Main goal of normalization
-
-> **Normalization is a systematic process of organizing relations to reduce unnecessary redundancy and prevent anomalies while preserving the meaning of the data.** ([BCcampus Open Publishing](https://opentextbc.ca/dbdesign01/chapter/chapter-12-normalization/?utm_source=chatgpt.com "Chapter 12 Normalization – Database Design – 2nd Edition"))
-
-Think:
-
-```text
-Bad Design
-    ↓
-Redundancy
-    ↓
-Anomalies
-    ↓
-Normalization
-    ↓
-Better-designed relations
-```
-
----
-
-## 2. Functional Dependency
-
-Functional dependency is the **foundation of normalization**. Normalization theory relies heavily on functional dependencies. ([BCcampus Open Publishing](https://opentextbc.ca/dbdesign01/chapter/chapter-12-normalization/?utm_source=chatgpt.com "Chapter 12 Normalization – Database Design – 2nd Edition"))
-
-### 2.1 Definition
-
-A functional dependency is written as:
-
-```text
-for FD : X → Y, if t1.x = t2.x then t1.y = t2.y
-```
-
-Read it as:
-
-> **X determines Y** or If two tuples have the same value of X, they must have the same value of Y.
-
-### 2.2 Real-life Example
-
-Consider: STUDENT
-
-| Roll_No | Name  | Branch |
-| ------: | ----- | ------ |
-|     101 | Amit  | IT     |
-|     102 | Riya  | CSE    |
-|     103 | Karan | IT     |
-
-A `Roll_No` uniquely identifies a student.
-
-Therefore:
-
-```text
-Roll_No → Name
-Roll_No → Branch
-```
-
-## 3. What Does `X → Y` Actually Mean?
-
-Suppose:
-
-```text
-Student_ID → Student_Name
-```
-
-It **does not** mean:
-
-> Every different Student_ID has a different Student_Name.
-
-Two different students could theoretically have the same name:
-
-```text
-101 → Rahul
-102 → Rahul
-```
-
-That's perfectly possible.
-
-The FD means:
-
-> The same `Student_ID` cannot correspond to two different student names.
-
-This is the important direction.
-
-Valid:
-
-```text
-101 → Rahul
-102 → Rahul
-```
-
-Invalid:
-
-```text
-101 → Rahul
-101 → Amit
-```
-
-because the same determinant `101` gives two different values.
-
----
-
-## 4. Functional Dependency Example
-
-Consider:
-
-```text
-EMPLOYEE(Emp_ID, Emp_Name, Dept_ID, Dept_Name)
-```
-
-Suppose:
-
-```text
-Emp_ID → Emp_Name
-Emp_ID → Dept_ID
-Dept_ID → Dept_Name
-```
-
-From these dependencies:
-
-```text
-Emp_ID → Dept_ID
-Dept_ID → Dept_Name
-```
-
-we can infer:
-
-```text
-Emp_ID → Dept_Name
-```
-
-This is called a **transitive dependency**, which becomes important when checking 3NF.
-
----
-
-## 5. Types of Functional Dependencies
-
-These are useful because they directly connect to 2NF and 3NF.
-
----
-
-### 5.1 Trivial Functional Dependency
-
-An FD is **trivial** if the right-hand side is already part of the left-hand side.
-
-Formally:
-
-```text
-X → Y
-```
-
-is trivial if:
-
-```text
-Y ⊆ X
-```
-
-Example:
-
-```text
-{Roll_No, Name} → Name
-```
-
-`Name` is already contained in the left side.
-
-Therefore it is trivial.
-
----
-
-### 5.2 Non-Trivial Functional Dependency
-
-If:
-
-```text
-Y ⊄ X
-```
-
-then it is non-trivial.
-
-Example:
-
-```text
-Roll_No → Name
-```
-
-`Name` is not part of `Roll_No`.
-
-Therefore:
-
-```text
-Roll_No → Name
-```
-
-is non-trivial.
-
----
-
-## 6. Full Functional Dependency
-
-This becomes important for **2NF**.
-
-A functional dependency:
-
-```text
-X → Y
-```
-
-is a **full functional dependency** if no attribute can be removed from `X` while still determining `Y`. ([University of Wollongong](https://documents.uow.edu.au/~jrg/235/slides/03databasenormalization/03databasenormalization.html?utm_source=chatgpt.com "03DatabaseNormalization"))
-
-Example:
-
-```text
-(Student_ID, Course_ID) → Grade
-```
-
-Suppose:
-
-```text
-Student_ID alone    → cannot determine Grade
-Course_ID alone     → cannot determine Grade
-```
-
-Therefore both attributes are needed.
-
-```text
-(Student_ID, Course_ID) → Grade
-```
-
-is a **full functional dependency**.
-
----
-
-## 7. Partial Functional Dependency
-
-A **partial dependency** occurs when a non-key attribute depends on only **part of a composite candidate key**, rather than the whole key.
-
-Example:
-
-```text
-ENROLLMENT(
-    Student_ID,
-    Course_ID,
-    Student_Name,
-    Course_Name,
-    Grade
-)
-```
-
-Suppose the candidate key is:
-
-```text
-(Student_ID, Course_ID)
-```
-
-and the FDs are:
-
-```text
-Student_ID → Student_Name
-Course_ID  → Course_Name
-(Student_ID, Course_ID) → Grade
-```
-
-Now:
-
-```text
-Student_ID → Student_Name
-```
-
-uses only part of the composite key.
-
-Similarly:
-
-```text
-Course_ID → Course_Name
-```
-
-uses only part of the composite key.
-
-Therefore these are **partial dependencies**.
-
-This is exactly the problem that **2NF removes**. ([BCcampus Open Publishing](https://opentextbc.ca/dbdesign01/chapter/chapter-12-normalization/?utm_source=chatgpt.com "Chapter 12 Normalization – Database Design – 2nd Edition"))
-
----
-
-## 8. Transitive Dependency
-
-Suppose:
-
-```text
-A → B
-B → C
-```
-
-Then:
-
-```text
-A → C
-```
-
-may be inferred through `B`.
-
-This is called a **transitive dependency**.
-
-#### Real example
-
-```text
-Emp_ID → Dept_ID
-Dept_ID → Dept_Name
-```
-
-Therefore:
-
-```text
-Emp_ID → Dept_Name
-```
-
-The dependency chain is:
-
-```text
-Emp_ID
-   ↓
-Dept_ID
-   ↓
-Dept_Name
-```
-
-The problem is that `Dept_Name` doesn't really belong directly to the employee's identifying information. It belongs to the department.
-
-**3NF is designed to remove this kind of transitive dependency.** ([BCcampus Open Publishing](https://opentextbc.ca/dbdesign01/chapter/chapter-12-normalization/?utm_source=chatgpt.com "Chapter 12 Normalization – Database Design – 2nd Edition"))
-
----
-
-## 9. Functional Dependency and Keys
-
-Functional dependencies help us identify keys.
-
-Suppose:
-
-```text
-STUDENT(
-    Roll_No,
-    Name,
-    Email,
-    Branch
-)
-```
-
-and:
-
-```text
-Roll_No → Name, Email, Branch
-Email → Roll_No, Name, Branch
-```
-
-Then both:
-
-```text
-Roll_No
-Email
-```
-
-can determine all attributes.
-
-Therefore both may be candidate keys, assuming the stated uniqueness constraints hold.
-
-A candidate key is a **minimal set of attributes that determines the whole relation**. ([Wikipedia](https://en.wikipedia.org/wiki/Functional_dependency?utm_source=chatgpt.com "Functional dependency"))
-
----
-
-## 10. Attribute Closure
-
-This is not explicitly written in your syllabus, but it is extremely useful when solving normalization problems.
-
-The **closure of X**, written:
-
-```text
-X+
-```
-
-means:
-
-> All attributes that can be functionally determined by X using the given FDs.
-
----
-
-### Example
-
-Suppose:
-
-```text
-R(A, B, C, D)
-```
-
-FDs:
-
-```text
-A → B
-B → C
-C → D
-```
-
-Find:
-
-```text
-A+
-```
-
-Start:
-
-```text
-A+ = {A}
-```
-
-Using:
-
-```text
-A → B
-```
-
-we get:
-
-```text
-A+ = {A, B}
-```
-
-Using:
-
-```text
-B → C
-```
-
-we get:
-
-```text
-A+ = {A, B, C}
-```
-
-Using:
-
-```text
-C → D
-```
-
-we get:
-
-```text
-A+ = {A, B, C, D}
-```
-
-Therefore:
-
-```text
-A+ = {A, B, C, D}
-```
-
-Since `A+` contains **all attributes of R**, `A` is a **superkey**.
-
-If no smaller subset exists, then `A` is a **candidate key**.
-
----
-
-## 11. Armstrong's Axioms
-
-Armstrong's axioms are inference rules used to derive additional functional dependencies from a given set of FDs.
-
-There are three basic rules.
-
----
-
-### 11.1 Reflexivity
-
-If:
-
-```text
-Y ⊆ X
-```
-
-then:
-
-```text
-X → Y
-```
-
-Example:
-
-```text
-{A, B} → A
-```
-
-Obviously true because `A` is already known.
-
----
-
-### 11.2 Augmentation
-
-If:
-
-```text
-X → Y
-```
-
-then:
-
-```text
-XZ → YZ
-```
-
-Example:
-
-```text
-A → B
-```
-
-Therefore:
-
-```text
-AC → BC
-```
-
----
-
-### 11.3 Transitivity
-
-If:
-
-```text
-X → Y
-Y → Z
-```
-
-then:
-
-```text
-X → Z
-```
-
-Example:
-
-```text
-Student_ID → Dept_ID
-Dept_ID → Dept_Name
-
-Therefore:
-
-Student_ID → Dept_Name
-```
-
-#### Memory
-
-```text
-Reflexivity
-    ↓
-Augmentation
-    ↓
-Transitivity
-```
-
-For your test, knowing the three names + examples is usually more useful than memorizing a page of formal prose.
-
----
-
-### 11.4 Canonical Cover (Minimal Cover)
-
-> [!abstract] Core Concept  
-> A **Canonical Cover** (also called a **Minimal Cover**) $ of a set of functional dependencies $ is a simplified, non-redundant set of dependencies that is functionally equivalent to $ ( \equiv F$).
-
-A set of functional dependencies $ is a canonical cover for $ if:
-1. Every dependency in $ has a **single attribute** on its right-hand side ( 
-ightarrow A$).
-2. $ contains **no extraneous attributes** (an attribute is extraneous if removing it from the LHS or RHS does not alter the closure ^+$).
-3. $ contains **no redundant functional dependencies** (no dependency  
-ightarrow A \in F_c$ can be derived from the remaining dependencies  - \{X 
-ightarrow A\}$).
-
-#### Three-Step Algorithm to Find a Canonical Cover
-
-1. **Step 1: Singleton Right-Hand Side (Decomposition Rule)**  
-   Decompose every dependency with multiple RHS attributes into separate dependencies with single attributes:
-   122493X 
-ightarrow \{A_1, A_2, \dots, A_k\} \implies X 
-ightarrow A_1, \; X 
-ightarrow A_2, \; \dots, \; X 
-ightarrow A_k122493
-
-2. **Step 2: Eliminate Extraneous Left-Hand Side Attributes**  
-   For each dependency  
-ightarrow A$ where $ has multiple attributes, test if any attribute  \in X$ is extraneous:
-   - Compute the attribute closure of $ using the current set of dependencies.
-   - If  \in (X - \{B\})^+$, then $ is extraneous and can be removed from $, replacing  
-ightarrow A$ with  
-ightarrow A$.
-
-3. **Step 3: Eliminate Redundant Functional Dependencies**  
-   For each remaining functional dependency : X 
-ightarrow A$:
-   - Temporarily remove $ from the set: ' = F_c - \{f\}$.
-   - Compute the closure ^+$ using the remaining set '$.
-   - If  \in X^+$, then $ is redundant and can be permanently removed from $.
-
-#### Solved Example: Finding Minimal Cover
-
-Given relation (A, B, C)$ and functional dependency set:
-122493F = \{A 
-ightarrow BC, \quad B 
-ightarrow C, \quad A 
-ightarrow B, \quad AB 
-ightarrow C\}122493
-
-- **Step 1 (Singleton RHS):**
-  122493F_1 = \{A 
-ightarrow B, \quad A 
-ightarrow C, \quad B 
-ightarrow C, \quad AB 
-ightarrow C\}122493
-
-- **Step 2 (Eliminate Extraneous LHS Attributes):**
-  - Check  
-ightarrow C$: Test if $ is extraneous in $. Compute ^+$ using $: ^+ = \{A, B, C\}$. Since  \in A^+$, $ is extraneous in  
-ightarrow C$.
-  - The dependency  
-ightarrow C$ simplifies to  
-ightarrow C$.
-  - Current set: $\{A 
-ightarrow B, \quad A 
-ightarrow C, \quad B 
-ightarrow C\}$.
-
-- **Step 3 (Eliminate Redundant Dependencies):**
-  - Test  
-ightarrow C$: Remove  
-ightarrow C$ and test with remaining set $\{A 
-ightarrow B, B 
-ightarrow C\}$.
-  - Compute ^+$ using remaining dependencies:
-    122493A^+ = \{A\} 
-ightarrow \{A, B\} 	ext{ (via } A 
-ightarrow B 	ext{)} 
-ightarrow \{A, B, C\} 	ext{ (via } B 
-ightarrow C 	ext{)}122493
-  - Since  \in A^+$,  
-ightarrow C$ is redundant via transitivity ( 
-ightarrow B$ and  
-ightarrow C$). Remove  
-ightarrow C$.
-  - Test  
-ightarrow B$: Remaining $\{B 
-ightarrow C\} \implies A^+ = \{A\}$ ( 
-otin A^+$). Keep  
-ightarrow B$.
-  - Test  
-ightarrow C$: Remaining $\{A 
-ightarrow B\} \implies B^+ = \{B\}$ ( 
-otin B^+$). Keep  
-ightarrow C$.
-
-**Final Canonical Cover:**
-122493F_c = \{A 
-ightarrow B, \quad B 
-ightarrow C\}122493
-
----
-
-## 12. Normalization
-
-### Definition
-
-**Normalization** is the process of organizing a relational database by decomposing relations according to their dependencies and constraints so as to reduce redundancy and update anomalies. ([BCcampus Open Publishing](https://opentextbc.ca/dbdesign01/chapter/chapter-12-normalization/?utm_source=chatgpt.com "Chapter 12 Normalization – Database Design – 2nd Edition"))
-
-The progression is:
-
-```text
-Unnormalized / poorly designed
-             ↓
-            1NF
-             ↓
-            2NF
-             ↓
-            3NF
-             ↓
-            BCNF
-```
-
-Each stage imposes stronger conditions.
-
----
-
-## 13. First Normal Form (1NF)
-
-### Definition
-
-A relation is in **First Normal Form** when every attribute contains **atomic, indivisible values**, with no repeating groups or multi-valued cells. ([BCcampus Open Publishing](https://opentextbc.ca/dbdesign01/chapter/chapter-12-normalization/?utm_source=chatgpt.com "Chapter 12 Normalization – Database Design – 2nd Edition"))
-
-In simple words:
-
-> **One cell = one value**
-
----
-
-### Example: Not in 1NF
-
-#### `STUDENT`
-
-|Student_ID|Name|Phone_Numbers|
-|--:|---|---|
-|101|Amit|9876543210, 8765432109|
-|102|Riya|9123456789|
-
-Problem:
-
-```text
-Phone_Numbers
-      ↓
-multiple values in one cell
-```
-
-This violates the conventional 1NF requirement.
-
----
-
-### Convert to 1NF
-
-Create a separate relation:
-
-#### `STUDENT`
-
-|Student_ID|Name|
-|--:|---|
-|101|Amit|
-|102|Riya|
-
-#### `STUDENT_PHONE`
-
-|Student_ID|Phone|
-|--:|---|
-|101|9876543210|
-|101|8765432109|
-|102|9123456789|
-
-Now every cell contains one value.
-
-```text
-One cell
-   ↓
-One atomic value
-   ↓
-1NF
-```
-
----
-
-## 14. Important Points of 1NF
-
-A table in 1NF should have:
-
-```text
-✓ Atomic values
-✓ No repeating groups
-✓ No multi-valued attributes in a cell
-✓ Each row represents a tuple
-```
-
-#### Easy memory
-
-> **1NF = Atomicity**
-
-## 15. Second Normal Form (2NF)
-
-Before understanding 2NF, remember one thing:
-
-> **2NF deals primarily with partial dependency.**
-
----
-
-### Definition
-
-A relation is in **2NF** if:
-
-1. It is already in **1NF**, and
-    
-2. No **non-prime attribute** is partially dependent on a candidate key.
-    
-
-Equivalently:
-
-> Every non-prime attribute must be fully functionally dependent on every candidate key. ([BCcampus Open Publishing](https://opentextbc.ca/dbdesign01/chapter/chapter-12-normalization/?utm_source=chatgpt.com "Chapter 12 Normalization – Database Design – 2nd Edition"))
-
----
-
-## 16. What Is a Prime Attribute?
-
-A **prime attribute** is an attribute that belongs to at least one candidate key. ([RPI Computer Science](https://www.cs.rpi.edu/academics/courses/fall24/csci4380/fall2024/course_notes/normalization.html?utm_source=chatgpt.com "Normalization — CSCI 4380 Database Systems 1 documentation"))
-
-Suppose:
-
-```text
-Candidate key = (Student_ID, Course_ID)
-```
-
-Then:
-
-```text
-Student_ID → Prime
-Course_ID  → Prime
-```
-
-If:
-
-```text
-Grade
-```
-
-is not part of any candidate key:
-
-```text
-Grade → Non-prime
-```
-
----
-
-## 17. 2NF Example
-
-Consider:
-
-#### `ENROLLMENT`
-
-|Student_ID|Course_ID|Student_Name|Course_Name|Grade|
-|--:|---|---|---|---|
-|101|C01|Amit|DBMS|A|
-|101|C02|Amit|DAA|B|
-|102|C01|Riya|DBMS|A|
-
-Candidate key:
-
-```text
-(Student_ID, Course_ID)
-```
-
-Functional dependencies:
-
-```text
-Student_ID → Student_Name
-
-Course_ID → Course_Name
-
-(Student_ID, Course_ID) → Grade
-```
-
-Now inspect them.
-
-#### Student name
-
-```text
-Student_ID → Student_Name
-```
-
-But `Student_ID` is only **part** of:
-
-```text
-(Student_ID, Course_ID)
-```
-
-Therefore:
-
-```text
-Partial dependency ❌
-```
-
-#### Course name
-
-```text
-Course_ID → Course_Name
-```
-
-Again, only part of the composite key.
-
-```text
-Partial dependency ❌
-```
-
-#### Grade
-
-```text
-(Student_ID, Course_ID) → Grade
-```
-
-The entire key is required.
-
-```text
-Full dependency ✅
-```
-
-Therefore the table is **not in 2NF**.
-
----
-
-## 18. Convert the Table to 2NF
-
-Break it into:
-
-#### `STUDENT`
-
-```text
-Student_ID → Student_Name
-```
-
-|Student_ID|Student_Name|
-|--:|---|
-|101|Amit|
-|102|Riya|
-
-#### `COURSE`
-
-```text
-Course_ID → Course_Name
-```
-
-|Course_ID|Course_Name|
-|---|---|
-|C01|DBMS|
-|C02|DAA|
-
-#### `ENROLLMENT`
-
-```text
-(Student_ID, Course_ID) → Grade
-```
-
-|Student_ID|Course_ID|Grade|
-|--:|---|---|
-|101|C01|A|
-|101|C02|B|
-|102|C01|A|
-
-Now every non-prime attribute depends on the **whole key** of its relation.
-
-Therefore:
-
-```text
-2NF ✅
-```
-
----
-
-## 19. Important Shortcut for 2NF
-
-If a table has a **single-attribute candidate key**, then it is automatically in 2NF once it is in 1NF, because there is no proper subset of a single attribute key on which a partial dependency can occur. ([BCcampus Open Publishing](https://opentextbc.ca/dbdesign01/chapter/chapter-12-normalization/?utm_source=chatgpt.com "Chapter 12 Normalization – Database Design – 2nd Edition"))
-
-For example:
-
-```text
-Student_ID → Student_Name
-```
-
-If `Student_ID` itself is the only candidate key, there's no "part" of that key to create a partial dependency.
-
----
-
-## 20. Third Normal Form (3NF)
-
-3NF is where **transitive dependency** becomes the major issue.
-
----
-
-### Simple definition
-
-A relation is in 3NF if:
-
-1. It is already in **2NF**, and
-    
-2. There is no problematic **transitive dependency of a non-prime attribute on a candidate key through another non-key attribute**.
-    
-
-This is the intuitive version.
-
-The formal definition is:
-
-For every non-trivial FD:
-
-```text
-X → A
-```
-
-at least one must be true:
-
-```text
-1. X is a superkey
-OR
-2. A is a prime attribute
-```
-
-This formal definition is the safest one for normalization problems. ([RPI Computer Science](https://www.cs.rpi.edu/academics/courses/fall24/csci4380/fall2024/course_notes/normalization.html?utm_source=chatgpt.com "Normalization — CSCI 4380 Database Systems 1 documentation"))
-
----
-
-## 21. 3NF Example
-
-Consider:
-
-#### `EMPLOYEE`
-
-|Emp_ID|Emp_Name|Dept_ID|Dept_Name|
-|--:|---|--:|---|
-|101|Amit|10|IT|
-|102|Riya|20|CSE|
-|103|Karan|10|IT|
-
-Functional dependencies:
-
-```text
-Emp_ID → Emp_Name
-Emp_ID → Dept_ID
-Dept_ID → Dept_Name
-```
-
-Candidate key:
-
-```text
-Emp_ID
-```
-
-Now look at:
-
-```text
-Emp_ID → Dept_ID
-Dept_ID → Dept_Name
-```
-
-Therefore:
-
-```text
-Emp_ID → Dept_Name
-```
-
-indirectly.
-
-Diagram:
-
-```text
-Emp_ID
-   ↓
-Dept_ID
-   ↓
-Dept_Name
-```
-
-This is a **transitive dependency**.
-
-So the table is not in 3NF.
-
----
-
-## 22. Convert to 3NF
-
-Split it into:
-
-#### `EMPLOYEE`
-
-|Emp_ID|Emp_Name|Dept_ID|
-|--:|---|--:|
-|101|Amit|10|
-|102|Riya|20|
-|103|Karan|10|
-
-#### `DEPARTMENT`
-
-|Dept_ID|Dept_Name|
-|--:|---|
-|10|IT|
-|20|CSE|
-
-Now:
-
-```text
-EMPLOYEE:
-Emp_ID → Emp_Name, Dept_ID
-
-DEPARTMENT:
-Dept_ID → Dept_Name
-```
-
-The transitive dependency has been removed from the employee relation.
-
-Therefore:
-
-```text
-3NF ✅
-```
-
----
-
-## 23. 2NF vs 3NF
-
-This is one of the most important comparisons.
-
-|2NF|3NF|
-|---|---|
-|Requires 1NF|Requires 2NF|
-|Removes **partial dependency**|Removes problematic **transitive dependency**|
-|Important when candidate key is composite|Applies regardless of whether key is composite|
-|Main question: "Does an attribute depend on only part of the key?"|Main question: "Does a non-key attribute determine another non-key attribute?"|
-
-#### Memory
-
-```text
-1NF → Atomic
-2NF → No Partial Dependency
-3NF → No Transitive Dependency
-```
-
----
-
-## 24. Formal 3NF Example
-
-Suppose:
-
-```text
-R(A, B, C)
-```
-
-FDs:
-
-```text
-A → B
-B → C
-```
-
-Candidate key:
-
-```text
-A
-```
-
-Consider:
-
-```text
-B → C
-```
-
-`B` is not a superkey.
-
-`C` is not a prime attribute.
-
-Therefore:
-
-```text
-B → C
-```
-
-violates 3NF.
-
-So:
-
-```text
-R(A,B,C) ❌ 3NF
-```
-
-Decompose:
-
-```text
-R1(A,B)
-R2(B,C)
-```
-
-Now:
-
-```text
-R1:
-A → B
-
-R2:
-B → C
-```
-
-Each relation is properly organized.
-
----
-
-## 25. Boyce-Codd Normal Form (BCNF)
-
-BCNF is a stronger normal form than 3NF.
-
-#### Definition
-
-A relation is in **BCNF** if for every non-trivial functional dependency:
-
-```text
-X → Y
-```
-
-`X` must be a **superkey**.
-
-In short:
-
-> **Every determinant must be a superkey.** ([RPI Computer Science](https://cs.rpi.edu/~sibel/csci4380/fall2026/lecture_notes/lecture6.html?utm_source=chatgpt.com "Lecture 6 - Normalization continued — CSCI 4380 Database Systems 1 documentation"))
-
----
-
-## 26. 3NF vs BCNF
-
-This difference is very important.
-
-#### 3NF allows:
-
-```text
-X is a superkey
-OR
-Y is a prime attribute
-```
-
-#### BCNF allows only:
-
-```text
-X is a superkey
-```
-
-Therefore:
-
-```text
-BCNF is stricter than 3NF
-```
-
-Every BCNF relation is in 3NF, but a relation in 3NF need not be in BCNF. ([RPI Computer Science](https://cs.rpi.edu/~sibel/csci4380/fall2026/course_notes/normalization.html?utm_source=chatgpt.com "Normalization — CSCI 4380 Database Systems 1 documentation"))
-
----
-
-## 27. Example: 3NF but NOT BCNF
-
-Consider:
-
-```text
-STUDENT_COURSE(
-    Student,
-    Course,
-    Instructor
-)
-```
-
-Suppose:
-
-```text
-(Student, Course) → Instructor
-Instructor → Course
-```
-
-Interpretation:
-
-- A particular student taking a particular course has one instructor.
-    
-- Each instructor teaches only one course.
-    
-
----
-
-### Find candidate keys
-
-First:
-
-```text
-(Student, Course)+
-```
-
-gives:
-
-```text
-Student
-Course
-Instructor
-```
-
-So:
-
-```text
-(Student, Course)
-```
-
-is a candidate key.
-
-Now:
-
-```text
-(Student, Instructor)+
-```
-
-Because:
-
-```text
-Instructor → Course
-```
-
-we get:
-
-```text
-Student
-Instructor
-Course
-```
-
-So:
-
-```text
-(Student, Instructor)
-```
-
-is also a candidate key.
-
-Therefore prime attributes are:
-
-```text
-Student
-Course
-Instructor
-```
-
-All three are prime.
-
----
-
-### Check BCNF
-
-Consider:
-
-```text
-Instructor → Course
-```
-
-Is `Instructor` a superkey?
-
-No.
-
-Because `Instructor` alone doesn't determine `Student`.
-
-Therefore:
-
-```text
-Instructor → Course
-```
-
-violates BCNF.
-
-So:
-
-```text
-NOT BCNF ❌
-```
-
----
-
-### Check 3NF
-
-For:
-
-```text
-Instructor → Course
-```
-
-the determinant `Instructor` isn't a superkey.
-
-But:
-
-```text
-Course
-```
-
-is a **prime attribute**.
-
-Therefore the FD satisfies 3NF.
-
-So:
-
-```text
-3NF ✅
-BCNF ❌
-```
-
-This is the classic distinction.
-
----
-
-## 28. 3NF vs BCNF: The Rule to Memorize
-
-```text
-3NF:
-X → Y
-
-X is superkey
-        OR
-Y is prime
-```
-
-```text
-BCNF:
-X → Y
-
-X MUST be superkey
-```
-
-#### One-line memory
-
-> **3NF gives the RHS a second chance. BCNF doesn't.**
-
----
-## 29. Normalization Summary
-
-|Normal Form|Main Requirement|Main Problem Removed|
-|---|---|---|
-|**1NF**|Atomic values|Repeating/multi-valued groups|
-|**2NF**|1NF + no partial dependency|Partial dependency|
-|**3NF**|2NF + no problematic transitive dependency|Transitive dependency|
-|**BCNF**|Every determinant is a superkey|Stronger FD-based redundancy|
-
----
-
-## 30. Complete Normalization Example
-
-Let's normalize one realistic table all the way.
-
-Suppose:
-
-```text
-ENROLLMENT(
-    Student_ID,
-    Student_Name,
-    Course_ID,
-    Course_Name,
-    Instructor_ID,
-    Instructor_Name,
-    Grade
-)
-```
-
-Functional dependencies:
-
-```text
-Student_ID → Student_Name
-
-Course_ID → Course_Name, Instructor_ID
-
-Instructor_ID → Instructor_Name
-
-(Student_ID, Course_ID) → Grade
-```
-
-Candidate key:
-
-```text
-(Student_ID, Course_ID)
-```
-
----
-
-### Step 1: 1NF
-
-Assume all values are atomic.
-
-So:
-
-```text
-1NF ✅
-```
-
----
-
-### Step 2: Check 2NF
-
-We have a composite key:
-
-```text
-(Student_ID, Course_ID)
-```
-
-But:
-
-```text
-Student_ID → Student_Name
-```
-
-and:
-
-```text
-Course_ID → Course_Name, Instructor_ID
-```
-
-These depend on only part of the key.
-
-Therefore:
-
-```text
-2NF ❌
-```
-
-#### Decompose
-
-```text
-STUDENT(
-    Student_ID,
-    Student_Name
-)
-```
-
-```text
-COURSE(
-    Course_ID,
-    Course_Name,
-    Instructor_ID,
-    Instructor_Name
-)
-```
-
-```text
-ENROLLMENT(
-    Student_ID,
-    Course_ID,
-    Grade
-)
-```
-
----
-
-### Step 3: Check 3NF
-
-Look at:
-
-```text
-COURSE
-```
-
-We have:
-
-```text
-Course_ID → Instructor_ID
-Instructor_ID → Instructor_Name
-```
-
-Therefore:
-
-```text
-Course_ID → Instructor_Name
-```
-
-transitively.
-
-So:
-
-```text
-COURSE ❌ 3NF
-```
-
----
-
-### Step 4: Decompose Further
-
-Create:
-
-#### `COURSE`
-
-```text
-Course_ID
-Course_Name
-Instructor_ID
-```
-
-#### `INSTRUCTOR`
-
-```text
-Instructor_ID
-Instructor_Name
-```
-
-Now:
-
-```text
-COURSE
-Course_ID → Course_Name, Instructor_ID
-
-INSTRUCTOR
-Instructor_ID → Instructor_Name
-
-STUDENT
-Student_ID → Student_Name
-
-ENROLLMENT
-(Student_ID, Course_ID) → Grade
-```
-
-The design is now in 3NF under these dependencies, and these decompositions can be constructed losslessly with standard normalization procedures. ([RPI Computer Science](https://www.cs.rpi.edu/~sibel/csci4380/fall2026/lecture_notes/lecture7.html?utm_source=chatgpt.com "Lecture 7 - BCNF & 3NF Decompositions AND ER Models — CSCI 4380 Database Systems 1 documentation"))
-
----
-
-## 31. Final Normalized Design
-
-```text
-STUDENT
-──────────────
-Student_ID PK
-Student_Name
-
-
-COURSE
-──────────────
-Course_ID PK
-Course_Name
-Instructor_ID FK
-
-
-INSTRUCTOR
-──────────────
-Instructor_ID PK
-Instructor_Name
-
-
-ENROLLMENT
-──────────────
-Student_ID PK/FK
-Course_ID  PK/FK
-Grade
-```
-
-Relationship:
-
-```text
-STUDENT
-   │
-   │ Student_ID
-   ↓
-ENROLLMENT
-   ↑
-   │ Course_ID
-   │
-COURSE
-   │
-   │ Instructor_ID
-   ↓
-INSTRUCTOR
-```
-
-This is what normalization is trying to achieve: place facts where they naturally belong instead of repeating them everywhere.
-
----
-
-## 32. Inclusion Dependency
-
-Your syllabus specifically mentions **inclusion dependence**, usually called **inclusion dependency**.
-
-### Definition
-
-An inclusion dependency says that the values appearing in one attribute set must also appear in another attribute set.
-
-Notation:
-
-```text
-R[X] ⊆ S[Y]
-```
-
-Meaning:
-
-> Every value of `X` in relation `R` must appear as a corresponding value of `Y` in relation `S`. ([Springer](https://link.springer.com/article/10.1007/s00778-021-00676-3?utm_source=chatgpt.com "Data dependencies for query optimization: a survey | The VLDB Journal | Springer Nature Link"))
-
----
-
-## 33. Real-Life Example of Inclusion Dependency
-
-Consider:
-
-#### `DEPARTMENT`
-
-|Dept_ID|Dept_Name|
-|--:|---|
-|10|IT|
-|20|CSE|
-|30|ECE|
-
-#### `STUDENT`
-
-|Student_ID|Name|Dept_ID|
-|--:|---|--:|
-|101|Amit|10|
-|102|Riya|20|
-|103|Karan|10|
-
-The department IDs used by students are:
-
-```text
-{10, 20}
-```
-
-Department IDs defined in the department table are:
-
-```text
-{10, 20, 30}
-```
-
-Therefore:
-
-```text
-STUDENT[Dept_ID] ⊆ DEPARTMENT[Dept_ID]
-```
-
-This means:
-
-```text
-Every Dept_ID used in STUDENT
-must exist in DEPARTMENT
-```
-
----
-
-## 34. Inclusion Dependency vs Functional Dependency
-
-These are different ideas.
-
-#### Functional Dependency
-
-```text
-Dept_ID → Dept_Name
-```
-
-Means:
-
-> Knowing `Dept_ID` determines `Dept_Name`.
-
-#### Inclusion Dependency
-
-```text
-STUDENT[Dept_ID] ⊆ DEPARTMENT[Dept_ID]
-```
-
-Means:
-
-> Values used in `STUDENT.Dept_ID` must exist in `DEPARTMENT.Dept_ID`.
-
-So:
-
-```text
-FD
-↓
-Relationship between attributes
-
-Inclusion Dependency
-↓
-Relationship between attribute sets across relations
-```
-
-A foreign-key constraint is a common practical example of an inclusion-style constraint between relations. ([Springer](https://link.springer.com/article/10.1007/s00778-021-00676-3?utm_source=chatgpt.com "Data dependencies for query optimization: a survey | The VLDB Journal | Springer Nature Link"))
-
----
-
-## 35. Inclusion Dependency and Foreign Key
-
-Think:
-
-```text
-DEPARTMENT
-    │
-    │ Dept_ID
-    ↓
-STUDENT.Dept_ID
-```
-
-SQL:
-
-```sql
-CREATE TABLE Department (
-    Dept_ID INT PRIMARY KEY,
-    Dept_Name VARCHAR(50)
-);
-```
-
-```sql
-CREATE TABLE Student (
-    Student_ID INT PRIMARY KEY,
-    Name VARCHAR(50),
-    Dept_ID INT,
-    FOREIGN KEY (Dept_ID)
-        REFERENCES Department(Dept_ID)
-);
-```
-
-The foreign key ensures that a non-null department ID used by a student corresponds to a valid department key.
-
-Conceptually:
-
-```text
-STUDENT.Dept_ID ⊆ DEPARTMENT.Dept_ID
-```
-
----
-
-## 36. What Is Decomposition?
-
-**Decomposition** means splitting one large relation into smaller relations.
-
-Suppose:
-
-```text
-R(A, B, C, D)
-```
-
-We decompose it into:
-
-```text
-R1(A, B)
-R2(A, C, D)
-```
-
-The purpose is usually:
-
-```text
-Large relation
-      ↓
-Remove redundancy
-      ↓
-Smaller relations
-```
-
-But there is a major requirement:
-
-> We must not lose information while decomposing.
-
-This leads to **lossless-join decomposition**.
-
----
-
-## 37. Lossless-Join Decomposition
-
-### Intuitive Definition
-
-A decomposition is **lossless** when, after splitting the original relation and then joining the resulting relations, we get **exactly the original relation** back.
-
-Formally, for a decomposition:
-
-```text
-R → R1, R2
-```
-
-we want:
-
-```text
-R = R1 ⋈ R2
-```
-
-for every valid relation instance satisfying the relevant dependencies. ([Wikipedia](https://en.wikipedia.org/wiki/Lossless_join_decomposition?utm_source=chatgpt.com "Lossless join decomposition"))
-
----
-
-## 38. Why "Lossless"?
-
-Because:
-
-```text
-Original
-   ↓
-Decompose
-   ↓
-R1 + R2
-   ↓
-Join
-   ↓
-Original again
-```
-
-Nothing is lost.
-
-```text
-No missing tuples
-No fake tuples
-```
-
-9￼            ￼Remove partial dep
-The opposite is called a **lossy decomposition**, where joining the decomposed relations may produce tuples that were never present in the original relation. ([CSCI 3030U](https://csci3030u.science.ontariotechu.ca/chapter_3/chapter_3_section_4.html?utm_source=chatgpt.com "Decomposition: The Good, Bad, and Ugly – Database Systems & Concepts"))
-
-9￼            ￼Remove partial dep
----
-
-## 39. Simple Lossless Example
-
-Consider:
-
-```text
-EMPLOYEE(
-    Emp_ID,
-    Emp_Name,
-    Dept_ID,
-    Dept_Name
-)
-```
-
-FDs:
-
-```text
-Emp_ID → Emp_Name, Dept_ID
-Dept_ID → Dept_Name
-```
-
-Decompose into:
-
-#### `EMPLOYEE`
-
-```text
-(Emp_ID, Emp_Name, Dept_ID)
-```
-
-#### `DEPARTMENT`
-9￼            ￼Remove partial dep
-
-```text
-(Dept_ID, Dept_Name)
-```
-
-The common attribute is:
-
-```text
-Dept_ID
-```
-
-And:
-
-```text
-Dept_ID → Dept_Name
-9￼            ￼Remove partial dep
-```
-
-Therefore:
-
-```text
-Dept_ID
-```
-
-is a key of the `DEPARTMENT` relation.
-
-So when we join:
-
-```text
-EMPLOYEE ⋈ DEPARTMENT
-```
-
-we can reconstruct the original information without generating incorrect combinations.
-
-This decomposition is **lossless**. The standard two-relation lossless condition is that the common attributes functionally determine all attributes of at least one of the two decomposed relations. ([Wikipedia](https://en.wikipedia.org/wiki/Lossless_join_decomposition?utm_source=chatgpt.com "Lossless join decomposition"))
-
----
-
-## 40. Formal Test for Binary Lossless Decomposition
-
-Suppose:
-
-```text
-R → R1, R2
-```
-
-Then the decomposition is lossless with respect to FD set `F` when at least one of these holds:
-
-```text
-(R1 ∩ R2) → R1
-```
-
-or:
-
-```text
-(R1 ∩ R2) → R2
-```
-
-with the dependency implied by `F`. ([Wikipedia](https://en.wikipedia.org/wiki/Lossless_join_decomposition?utm_source=chatgpt.com "Lossless join decomposition"))
-
-#### In plain English
-
-> The attributes shared by the two relations must be sufficient to determine one entire side.
-
-Another useful phrasing:
-
-> **The common attributes must act as a superkey of at least one resulting relation.**
-
----
-
-## 41. Lossless Example Using the Formula
-
-Suppose:
-
-```text
-R(A, B, C)
-```
-
-FD:
-#### `DEPARTMENT`
-
-|Dept_ID|Dept_Name|
-|--:|---|
-|10|IT|
-|20|CSE|
-|30|ECE|
-
-#### `STUDENT`
-
-| Student_ID | Name  | Dept_ID |
-| ---------: | ----- | ------: |
-|        101 | Amit  |      10 |
-|        102 | Riya  |      20 |
-|        103 | Karan |      10 |
-```text
-A → B
-```
-
-Decompose:
-
-```text
-R1(A, B)
-R2(A, C)
-```
-
-Common attributes:
-
-```text
-R1 ∩ R2 = {A}
-```
-
-Now:
-
-```text
-A → B
-```
-
-and therefore:
-
-```text
-A → AB
-```
-
-So:
-
-```text
-A → R1
-```
-
-Therefore:
-
-```text
-LOSSLESS ✅
-```
-
-This is the standard form of the binary lossless-decomposition test. ([Wikipedia](https://en.wikipedia.org/wiki/Lossless_join_decomposition?utm_source=chatgpt.com "Lossless join decomposition"))
-
----
-
-## 42. Lossy Decomposition Example
-
-Now consider:
-
-```text
-R(A, B, C)
-```
-
-Suppose:
-
-```text
-A → B
-```
-
-Decompose into:
-
-```text
-R1(A, B)
-R2(B, C)
-```
-
-Common attribute:
-
-```text
-B
-```
-
-But we do **not** have:
-
-```text
-B → A
-```
-
-or:
-
-```text
-B → C
-```
-
-Therefore the lossless condition fails.
-
-Let's see what happens.
-
-Original relation:
-
-|A|B|C|
-|---|---|---|
-|A1|B1|C1|
-|A2|B1|C2|
-
-Projection onto `R1(A,B)`:
-
-|A|B|
-|---|---|
-|A1|B1|
-|A2|B1|
-
-Projection onto `R2(B,C)`:
-
-|B|C|
-|---|---|
-|B1|C1|
-|B1|C2|
-
-Now join them:
-
-|A|B|C|
-|---|---|---|
-|A1|B1|C1|
-|A1|B1|C2|
-|A2|B1|C1|
-|A2|B1|C2|
-
-But the original had only:
-
-```text
-A1 B1 C1
-A2 B1 C2
-```
-
-The extra tuples:
-
-```text
-A1 B1 C2
-A2 B1 C1
-```
-
-are **spurious tuples**.
-
-Therefore:
-
-```text
-LOSSY ❌
-```
-
-This is exactly why lossless decomposition matters. A lossy join can create combinations that were never present in the original relation. ([CSCI 3030U](https://csci3030u.science.ontariotechu.ca/chapter_3/chapter_3_section_4.html?utm_source=chatgpt.com "Decomposition: The Good, Bad, and Ugly – Database Systems & Concepts"))
-
----
-
-## 43. Lossless vs Lossy
-
-|Lossless Decomposition|Lossy Decomposition|
-|---|---|
-|Original relation can be reconstructed exactly|Cannot reconstruct exactly|
-|No spurious tuples|May create spurious tuples|
-|Desired|Undesirable|
-|`R = ⋈ projections`|Join may produce a superset of original tuples|
-
-#### Memory
-
-> **Lossless = Split → Join → Same data**
-
----
-
-## 44. Normalization + Lossless Join
-
-This is the complete picture:
-
-```text
-Functional Dependencies
-          ↓
-   Identify redundancy
-          ↓
-      Normalize
-          ↓
-      Decompose
-          ↓
-   Smaller relations
-          ↓
-    Lossless Join
-          ↓
-Original information preserved
-```
-
-This is why functional dependencies, normal forms and decomposition are taught together rather than as unrelated topics.
-
----
-
-## 45. How to Solve Normalization Problems in Exams
-
-This is probably the most useful section for numerical questions.
-
-Suppose the question gives:
-
-```text
-R(A, B, C, D, E)
-```
-
-and:
-
-```text
-F = {
-    A → B,
-    B → C,
-    CD → E
-}
-```
-
-Don't randomly stare at the table and hope normalization reveals itself.
-
-Use this process.
-
----
-
-### Step 1: Write all Functional Dependencies
+> [!info] Syllabus scope (AKTU BCS501, printed p. 4, 3-1-0)
+> Functional dependencies, Normal forms (1NF, 2NF, 3NF, BCNF), Inclusion dependence, Lossless join decompositions, Normalization using FD, MVD, and JDs (4NF, 5NF), Alternative approaches to database design.
 
-Example:
-
-```text
-A → B
-B → C
-CD → E
-```
-
 ---
-
-### Step 2: Find Candidate Key(s)
 
-Use attribute closure.
+## 1. Design goals and functional dependencies
 
-For example:
+### 1.1 The problem before normalization: concrete anomalies
 
-```text
-A+
-```
+Look at this single poorly designed table **`EmployeeProject(EmpID, EmpName, DeptID, DeptName, ProjectID, ProjectName, Hours)`**:
 
-Start:
+| EmpID | EmpName | DeptID | DeptName | ProjectID | ProjectName | Hours |
+| ----: | ------- | -----: | -------- | --------: | ----------- | ----: |
+|   101 | Asha    |     D1 | CSE      |        P1 | ShelfWise   |    12 |
+|   101 | Asha    |     D1 | CSE      |        P2 | Stayly      |     8 |
+|   102 | Dev     |     D1 | CSE      |        P1 | ShelfWise   |    15 |
 
-```text
-A
-```
+Notice three concrete **update anomalies** caused by mixing three separate facts (*Employee*, *Department*, *Project*, plus *Assignment*) into one table:
+1. **Insertion anomaly:** You **cannot** insert a new project `(P3, 'ML-Lab')` until at least one employee is assigned to it (otherwise `EmpID`, part of the primary key, would be `NULL` — violating Entity Integrity!).
+2. **Update anomaly:** Renaming `P1` from `'ShelfWise'` to `'ShelfWise v2'` requires updating **every** matching row. Update only row 1 and the database becomes inconsistent!
+3. **Deletion anomaly:** If Dev leaves project `P2` (or Asha drops `P2`), deleting row 2 **permanently erases** the fact that project `P2` is named `'Stayly'`!
 
-Then:
+**Normalization** systematically decomposes poorly designed tables into smaller, well-structured relations that eliminate these anomalies **without losing information** (lossless join) and while keeping constraints locally checkable whenever possible (dependency preservation).
 
-```text
-A → B
-```
+### 1.2 Functional dependencies (FDs)
 
-so:
+A **functional dependency $X \to Y$** (*$X$ functionally determines $Y$*, where $X$ is the **determinant** and $Y$ the **dependent**) states:
 
-```text
-A+ = {A,B}
-```
+> For **every legal instance** of relation $R$, whenever two tuples agree on all attributes of $X$, they **must** also agree on all attributes of $Y$.
 
-Then:
+> [!warning] Business rules, NOT lucky sample data!
+> A snapshot can **disprove** an FD (find two rows with equal $X$ and unequal $Y$), but it can **never prove** an FD universally across all future rows. *(For practical SQL violation checks on live tables, see [[MySQL#Functional dependency checks on sample data|MySQL FD diagnostics]].)*
 
-```text
-B → C
-```
+**Worked PYQ — `[Verified PYQ: 2024–25 BCS501, Q1(d) — 2m]`:**
+Inspect the 4-row table `(X, Y, Z)`: `(1, 4, 2), (2, 5, 3), (1, 4, 2), (3, 2, 2)`.
+- Does `X → Y` hold in this sample? Yes (`1→4`, `2→5`, `3→2`).
+- Does `Y → X` hold? Yes (`4→1`, `5→2`, `2→3`).
+- Does `X → Z` hold? Yes (`1→2`, `2→3`, `3→2`).
+- Does `Y → Z` hold? Yes (`4→2`, `5→3`, `2→2`).
+- Does `Z → X` or `Z → Y` hold? **NO!** Rows `(1,4,2)` and `(3,2,2)` share `Z = 2` yet have different `X` (`1 ≠ 3`) and `Y` (`4 ≠ 2`).
 
-so:
+| FD Type                        | Formal Condition                                                    | Example on `EmployeeProject`                             |
+| ------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------- |
+| **Trivial**                    | $Y \subseteq X$                                                     | `EmpID, ProjectID → EmpID` (always holds!)               |
+| **Non-trivial**                | $Y \not\subseteq X$                                                 | `EmpID → EmpName, DeptID`                                |
+| **Completely non-trivial**     | $X \cap Y = \varnothing$                                            | `DeptID → DeptName`                                      |
+| **Full functional dependency** | $X \to A$ and NO proper subset $X' \subset X$ determines $A$        | `EmpID, ProjectID → Hours`                               |
+| **Partial dependency**         | Some proper subset $X' \subset X$ already determines $A$            | `EmpID → EmpName` is partial on key `{EmpID, ProjectID}` |
+| **Transitive dependency**      | $X \to Y$ and $Y \to Z$ (where $Y$ is non-trivial / not a superkey) | `EmpID → DeptID` and `DeptID → DeptName`                 |
 
-```text
-A+ = {A,B,C}
+```mermaid
+flowchart LR
+    accTitle: Full, partial, and transitive functional dependencies
+    accDescr: The pair EmpID and ProjectID fully determines Hours. EmpID alone determines EmpName (partial) and DeptID, which in turn determines DeptName (transitive).
+    PAIR["EmpID + ProjectID"] -->|"full FD"| HRS["Hours"]
+    EMP["EmpID (part of key)"] -->|"partial FD"| ENM["EmpName"]
+    EMP --> DID["DeptID"]
+    DID -->|"transitive chain"| DNM["DeptName"]
 ```
-
-If some attributes are still missing, `A` isn't a key.
-
-Try combinations when necessary.
-
----
 
-## 46. Step 3: Check 1NF
+### 1.3 Armstrong's axioms & derived inference rules
 
-Ask:
+Armstrong's three axioms are **sound** (every inferred FD truly holds) and **complete** (every logically implied FD in $F^+$ can be derived using them):
 
-```text
-Are all values atomic?
-```
+1. **Reflexivity:** If $Y \subseteq X$, then $X \to Y$.
+2. **Augmentation:** If $X \to Y$, then $XZ \to YZ$ for any attribute set $Z$.
+3. **Transitivity:** If $X \to Y$ and $Y \to Z$, then $X \to Z$.
 
-If yes:
+**Three derived rules (with short proofs!):**
+- **Union:** Given $X \to Y$ and $X \to Z$: augment $X \to Y$ with $X$ to get $X \to XY$; augment $X \to Z$ with $Y$ to get $XY \to YZ$; apply transitivity $\implies \mathbf{X \to YZ}$.
+- **Decomposition:** Given $X \to YZ$: since $Y \subseteq YZ$, reflexivity gives $YZ \to Y$; transitivity gives $\mathbf{X \to Y}$ (and similarly $X \to Z$).
+- **Pseudotransitivity:** Given $X \to Y$ and $WY \to Z$: augment $X \to Y$ with $W$ to get $WX \to WY$; transitivity with $WY \to Z$ gives $\mathbf{WX \to Z}$.
 
-```text
-1NF ✅
-```
+**Verified PYQs:** `[Verified PYQ: 2023–24 KCS501, Q1(e) — 2m]` (*FD inference rules*); `[Verified PYQ: 2023–24 KCS501, Q1(f) — 2m]` (*Why normalize?*).
 
 ---
-
-## 47. Step 4: Check 2NF
 
-Ask:
+## 2. Attribute closure and candidate keys
 
-```text
-Is the candidate key composite?
-```
-
-If no:
-
-```text
-No partial dependency possible
-```
-
-If yes:
-
-Look for:
-
-```text
-Part of key → Non-prime attribute
-```
+### 2.1 $X_F^+$ vs. $F^+$
 
-If found:
+- **$F^+$ (FD closure):** Set of *all functional dependencies* logically implied by $F$ (often exponentially huge!).
+- **$X_F^+$ (attribute closure):** Set of *all attributes* functionally determined by attribute set $X$ under $F$ (computable in polynomial time!).
 
-```text
-2NF ❌
+**Attribute closure algorithm:** Initialize $C = X$. Repeatedly scan every FD $L \to R \in F$; whenever $L \subseteq C$ and $R \not\subseteq C$, add $R$ to $C$. Stop when a full pass adds nothing.
+- $X$ is a **superkey** $\iff X_F^+ = R$.
+- $X$ is a **candidate key** $\iff X$ is a superkey AND no proper subset of $X$ is a superkey (**minimal**).
+- **Prime attribute:** Appears in **at least one** candidate key. **Non-prime attribute:** Appears in *no* candidate key.
+
+```mermaid
+flowchart TD
+    accTitle: Systematic attribute closure and candidate key test
+    accDescr: Start with C equal to X, iteratively add RHS attributes whenever the LHS is in C, stop at a fixed point, test whether C equals R (superkey), then verify removing any single attribute breaks coverage (minimality).
+    I["Init C = X"] --> L{"Any FD L→R with L ⊆ C<br/>and R ⊄ C?"}
+    L -->|Yes| A["C = C ∪ R"] --> L
+    L -->|No| SK{"Is C == R?"}
+    SK -->|No| NK["Not a superkey"]
+    SK -->|Yes| MIN{"For every a ∈ X,<br/>is (X - {a})+ ≠ R?"}
+    MIN -->|Yes| CK["X is a CANDIDATE KEY"]
+    MIN -->|No| NS["Superkey only (not minimal)"]
 ```
 
-Decompose.
+### 2.2 Systematic candidate-key discovery (L / R / Neither rule)
 
----
-
-## 48. Step 5: Check 3NF
-
-For each FD:
-
-```text
-X → Y
-```
+Partition every attribute of $R$ into four buckets:
+- **Neither side (isolated):** **Must** be in *every* candidate key!
+- **LHS only (never on any RHS):** **Must** be in *every* candidate key!
+- **RHS only (never on any LHS):** **Never** needed inside any candidate key (always derivable once other keys are known).
+- **Both LHS & RHS:** May or may not be needed — test systematically by growing from the mandatory seed (`LHS-only ∪ Neither`).
 
-check:
+### 2.3 Complete 10-step walkthrough — Repeated PYQ `2024–25 Q5(b) / 2025–26 Q5(b)`
 
-```text
-Is X a superkey?
-```
+Schema: **$R(A, B, C, D, E, F, G, H, I, J)$** · **$F = \{AB \to C,\ A \to DE,\ B \to F,\ F \to GH,\ D \to IJ\}$**.
 
-or:
+1. **Mandatory seed:** Attributes appearing on RHS: `{C, D, E, F, G, H, I, J}`. Attributes **never** on any RHS: **`{A, B}`**! So **every** candidate key must contain `AB`.
+2. **Test single attributes:** $A^+ = \{A, D, E, I, J\} \neq R$; $B^+ = \{B, F, G, H\} \neq R$.
+3. **Closure iteration table for `AB`:**
 
-```text
-Is Y prime?
-```
+| Step     | FD Applied | Closure $C$ After Step                   |
+| -------- | ---------- | ---------------------------------------- |
+| 0 (Init) | —          | `{A, B}`                                 |
+| 1        | `AB → C`   | `{A, B, C}`                              |
+| 2        | `A → DE`   | `{A, B, C, D, E}`                        |
+| 3        | `B → F`    | `{A, B, C, D, E, F}`                     |
+| 4        | `F → GH`   | `{A, B, C, D, E, F, G, H}`               |
+| 5        | `D → IJ`   | **`{A, B, C, D, E, F, G, H, I, J} = R`** |
 
-If neither:
+4. **Minimality:** Neither $A^+$ nor $B^+$ equals $R$, so **`AB` is minimal**.
+5. **Uniqueness:** Because every key must contain `AB`, any other key would strictly contain `AB` and fail minimality. Therefore **`AB` is the UNIQUE candidate key**.
+6. **Prime / Non-prime:** Prime = **`{A, B}`**; Non-prime = **`{C, D, E, F, G, H, I, J}`**.
+7. **Partial dependencies:** `A → DE` (and transitively `A → IJ`) and `B → F` (and transitively `B → GH`) determine non-prime attributes from proper subsets of `AB` → **violates 2NF!**
+8. **Transitive dependencies:** Within `A`'s group, `A → D → IJ`; within `B`'s group, `B → F → GH` → **violates 3NF!**
+9. **Highest normal form:** **1NF** (fails 2NF).
+10. **Decomposition into 2NF (and onward to BCNF — continued in §4!):**
+    - **2NF:** `R1(A, B, C)` *(PK: AB)*, `R2(A, D, E, I, J)` *(PK: A)*, `R3(B, F, G, H)` *(PK: B)*. *(Verified dependency-preserving & lossless!)*
 
-```text
-3NF ❌
-```
+### 2.4 More verified PYQ key problems
 
-Then look for transitive dependency.
+- **`[Verified PYQ: 2024–25 BCS501, Q1(e) — 2m]`:** `R(A,B,C,D,E)`, `F = {AB→C, B→E, C→D}`.
+  - Never on RHS: `{A, B}`. `(AB)^+ = {A,B,C,E,D} = R`. Unique key = **`AB`**.
+  - **Prime:** `{A, B}` · **Non-prime:** `{C, D, E}`.
+- **`[Verified PYQ: 2024–25 BCS501, Q5(a) — 7m]`:** `Book(Title, Author, Catalog_no, Publisher, Year, Price)` & `Collection(Title, Author, Catalog_no)` with `F = { {Title,Author}→Catalog_no, Catalog_no→{Title,Author,Publisher,Year}, {Publisher,Title,Year}→Price }`.
+  - Candidate keys of **`Book`**: **`{Catalog_no}`** and **`{Title, Author}`**!
+  - Prime attributes: `{Catalog_no, Title, Author}`; Non-prime: `{Publisher, Year, Price}`.
+  - Check **2NF** on `Book`: Neither `Title` nor `Author` alone determines anything non-prime (and `Catalog_no` is single-attribute!) → **passes 2NF!**
+  - Check **3NF** on `Book`: `{Publisher, Title, Year} → Price` — is `{Publisher, Title, Year}` a superkey? **No!** (Does not determine `Author` or `Catalog_no`.) Is `Price` prime? **No!** → **fails 3NF!** Highest NF of **`Book` = 2NF**.
+  - Check **`Collection(Title, Author, Catalog_no)`**: Keys are `{Catalog_no}` and `{Title, Author}`; every nontrivial projected FD has a superkey LHS → Highest NF of **`Collection` = BCNF**.
+- **Multiple candidate keys example:** `R(A, B, C)`, `F = {AB → C, C → B}`.
+  - `A` never on RHS → seed `A` (`A^+ = {A}`). Try `AB^+ = ABC` (key!), `AC^+ = ABC` (key!).
+  - Candidate keys: **`AB` and `AC`**. Prime = `{A, B, C}`, Non-prime = `∅`!
 
 ---
 
-## 49. Step 6: Check BCNF
+## 3. FD equivalence, minimal cover and canonical cover
 
-For every non-trivial FD:
+- **Equivalence ($F \equiv G$):** Two FD sets are equivalent iff $F^+ = G^+$. Practical check:
+  1. Verify every FD $X \to Y \in F$ satisfies $Y \subseteq X_G^+$.
+  2. Verify every FD $X \to Y \in G$ satisfies $Y \subseteq X_F^+$.
+- **Minimal cover ($F_{\min}$, singleton RHS):** Equivalent to $F$, with (1) single attribute on every RHS, (2) no extraneous attribute on any LHS, and (3) no redundant FD. *(Some textbooks use **canonical cover $F_c$** for the grouped form merging identical determinants.)*
 
-```text
-X → Y
-```
-
-ask only:
-
-```text
-Is X a superkey?
-```
+**Exact 4-step procedure (never skip Step 2→3 order!):**
+1. **Decompose** RHS into singletons; drop trivial FDs and exact duplicates.
+2. **Eliminate extraneous LHS attributes:** For $X \to A$, test each $b \in X$ by computing $(X - \{b\})^+$ using the *current* set. If $A$ is still present, replace $X \to A$ with $(X - \{b\}) \to A$.
+3. **Eliminate redundant FDs:** **Temporarily delete** $X \to A$ first, then compute $X^+$ from the *remaining* FDs. Permanently delete only if $A \in X^+$.
+4. **Optionally group** identical LHSs and verify both directions of equivalence ($F \equiv G$).
 
-If no:
+### Worked Example 1 — `F = {A → BC, B → C, A → B, AB → C}`
 
-```text
-BCNF ❌
-```
+| Step | Check Performed | Resulting FD Set |
+| --- | --- | --- |
+| 1. Split RHS | Split `A → BC` into `A → B, A → C` | `{A→B, A→C, B→C, AB→C}` |
+| 2. LHS extraneous | In `AB→C`, remove `B`: $A^+ = \{A,B,C\}$ contains `C`! Drop `B` → duplicate `A→C` removed | `{A→B, A→C, B→C}` |
+| 3. Redundant FD | Remove `A→C`: remaining `{A→B, B→C}` gives $A^+ = \{A,B,C\} \ni C$ → **drop `A→C`!** | **`{A→B, B→C}`** |
+| 4. Check remaining | Without `A→B`, $A^+=\{A\}$. Without `B→C`, $B^+=\{B\}$. Both required! | **Minimal cover = `{A→B, B→C}`** |
 
-Unlike 3NF, **BCNF does not give you the "RHS is prime" escape clause**. ([RPI Computer Science](https://cs.rpi.edu/~sibel/csci4380/fall2026/lecture_notes/lecture6.html?utm_source=chatgpt.com "Lecture 6 - Normalization continued — CSCI 4380 Database Systems 1 documentation"))
+### Worked Example 2 — `F = {A → C, AC → D, E → AD, E → H}` *(KCS501 Q5a style)*
 
----
+1. Split: `{A→C, AC→D, E→A, E→D, E→H}`.
+2. Extraneous LHS on `AC→D`: without `C`, $A^+ = \{A, C, D\} \ni D$ → shorten to **`A→D`**. Set: `{A→C, A→D, E→A, E→D, E→H}`.
+3. Redundant FD on `E→D`: without `E→D`, `{A→C, A→D, E→A, E→H}` gives $E^+ = \{E, A, C, D, H\} \ni D$ → **drop `E→D`!**
+4. Final minimal cover: **`{A→C, A→D, E→A, E→H}`** (canonical grouped form: `{A→CD, E→AH}` — Python-verified equivalent in both directions!).
 
-## 50. Normalization Decision Tree
-
-```text
-                 Relation R
-                     │
-                     ↓
-              Are values atomic?
-                /          \
-              No            Yes
-              ↓              ↓
-         Not in 1NF         1NF
-                              │
-                              ↓
-                   Is there a composite key?
-                        /            \
-                      No              Yes
-                      ↓                ↓
-                  2NF automatically    Check partial dependency
-                                      /       \
-                                    Yes        No
-                                    ↓           ↓
-                                  Not 2NF      2NF
-                                                 │
-                                                 ↓
-                                      Check every FD X → Y
-                                                 │
-                              ┌──────────────────┴──────────────────┐
-                              ↓                                     ↓
-                       X is superkey?                     Y is prime?
-                              │                                     │
-                             Yes                                   Yes
-                              ↓                                     ↓
-                           Allowed                              Allowed
-                              │                                     │
-                              └──────────────────┬──────────────────┘
-                                                 ↓
-                                            Otherwise
-                                                 ↓
-                                              Not 3NF
-                                                 │
-                                                 ↓
-                                     Check BCNF: X must be
-                                      a superkey for EVERY
-                                      non-trivial FD
-                                                 │
-                                                 ↓
-                                            BCNF / Not BCNF
-```
+**Verified PYQ:** `[Verified PYQ: 2023–24 KCS501, Q5(a) — 10m]` (*Procedure of calculating canonical cover with example*).
 
 ---
-
-## 51. 1NF, 2NF, 3NF, BCNF in One Example
-
-Take:
-
-```text
-R(
-    Student_ID,
-    Course_ID,
-    Student_Name,
-    Course_Name,
-    Dept_ID,
-    Dept_Name
-)
-```
-
-Suppose:
-
-```text
-Student_ID → Student_Name, Dept_ID
-
-Course_ID → Course_Name, Dept_ID
-
-Dept_ID → Dept_Name
-
-(Student_ID, Course_ID) → everything relevant
-```
-
-#### 1NF
 
-Assume every cell contains one value:
+## 4. Normal forms through BCNF
 
-```text
-1NF ✅
-```
-
-#### 2NF
-
-Because:
-
-```text
-Student_ID → Student_Name
-Course_ID → Course_Name
-```
-
-and the key is:
-
-```text
-(Student_ID, Course_ID)
-```
-
-there are partial dependencies.
-
-```text
-2NF ❌
-```
-
-#### Decompose
-
-```text
-STUDENT
-(Student_ID, Student_Name, Dept_ID)
-
-COURSE
-(Course_ID, Course_Name, Dept_ID)
-
-ENROLLMENT
-(Student_ID, Course_ID)
-```
+### 4.1 First Normal Form (1NF)
 
-Then inspect `STUDENT` and `COURSE`.
+Requires every cell to hold a **single atomic value** from its declared domain — no repeating groups or comma-separated lists.
 
-If:
+*Unnormalized:* `(101, 'Asha', 'SQL, Java')` → **1NF:** Two separate rows `(101, 'Asha', 'SQL')` and `(101, 'Asha', 'Java')`.
+*(1NF eliminates nested/repeating cells but leaves huge partial/transitive redundancy.)*
 
-```text
-Dept_ID → Dept_Name
-```
-
-and `Dept_Name` is stored with `Dept_ID`, we'd split department information out to remove transitive dependency:
+### 4.2 Second Normal Form (2NF)
 
-```text
-DEPARTMENT
-(Dept_ID, Dept_Name)
-```
+> A relation is in **2NF** iff it is in 1NF and **no non-prime attribute is partially dependent on ANY candidate key**.
 
-Thus:
+*(Pitfall: checking only the chosen Primary Key misses violations against alternate composite candidate keys!)*
+Continuing `R(A..J)` from §2.3: **`AB` is the unique key**, so `A→DE` and `B→F` violate 2NF. Splitting gives **`R1(A,B,C)`, `R2(A,D,E,I,J)`, `R3(B,F,G,H)`** — all in 2NF!
 
-```text
-3NF ✅
-```
+### 4.3 Third Normal Form (3NF)
 
-Then check every determinant to see whether it is a superkey in its respective relation.
+> A relation is in **3NF** iff it is in 1NF and for every non-trivial FD $X \to A$ (implied by $F^+$), **at least one** holds:
+> 1. **$X$ is a superkey**, OR
+> 2. **$A$ is a prime attribute**.
 
----
+*(Why "no transitive dependency" is an oversimplification: in `R(A,B,C)` with `AB→C, C→B`, keys are `AB` and `AC` — `C→B` has a non-superkey LHS, yet `B` is **prime**, so `R` **IS in 3NF**!)*
 
-## 52. Common Mistakes in Normalization
+### 4.4 Boyce–Codd Normal Form (BCNF)
 
-### Mistake 1: Thinking every FD must have a primary key on the left
+> A relation is in **BCNF** iff it is in 1NF and for **every** non-trivial FD $X \to Y$ (implied by $F^+$), **$X$ MUST be a superkey**.
 
-Wrong.
+- In `R(A,B,C)` `{AB→C, C→B}`: **3NF = YES** (`B` is prime), **BCNF = NO** (`C` is not a superkey!).
+- Finishing `R(A..J)` from 2NF to BCNF:
+  - Split `R2(A,D,E,I,J)` on `D→IJ` → `R2a(A,D,E)` *(PK: A)*, `R2b(D,I,J)` *(PK: D)*.
+  - Split `R3(B,F,G,H)` on `F→GH` → `R3a(B,F)` *(PK: B)*, `R3b(F,G,H)` *(PK: F)*.
+  - Final 5 schemas: **`ABC`, `ADE`, `DIJ`, `BF`, `FGH`** — all **BCNF**, lossless, AND dependency-preserving!
 
-Example:
+### 4.5 Normal form hierarchy & complete comparison
 
-```text
-Dept_ID → Dept_Name
+```mermaid
+flowchart LR
+    accTitle: Hierarchy of relational normal forms from 1NF to 5NF
+    accDescr: Each higher normal form is strictly stronger under the corresponding dependency assumptions: 5NF implies 4NF, which implies BCNF, 3NF, 2NF, and 1NF.
+    N1["1NF<br/>(Atomic values)"] --> N2["2NF<br/>(No partial on<br/>any CK)"]
+    N2 --> N3["3NF<br/>(LHS superkey<br/>or RHS prime)"]
+    N3 --> NB["BCNF<br/>(Every non-triv FD<br/>LHS is superkey)"]
+    NB --> N4["4NF<br/>(Every non-triv MVD<br/>LHS is superkey)"]
+    N4 --> N5["5NF / PJNF<br/>(Every non-triv JD<br/>implied by CKs)"]
 ```
 
-`Dept_ID` could be a candidate key of the `DEPARTMENT` relation, while it isn't the primary key of some larger relation containing department information.
+| Normal Form | Dependency Addressed | Formal Condition | Typical Trade-off |
+| --- | --- | --- | --- |
+| **1NF** | Repeating groups | Atomic values per cell | Still has partial/transitive/MVD anomalies |
+| **2NF** | Partial FD | No non-prime partially depends on any CK | Still has transitive FDs |
+| **3NF** | Transitive FD (non-prime) | Non-trivial $X\to A$: $X$ superkey OR $A$ prime | **Always** achievable lossless + dep-preserving! |
+| **BCNF** | All non-superkey FDs | Non-trivial $X\to Y$: $X$ superkey | Lossless always, **may lose dep. preservation** |
+| **4NF** | Multivalued FD (MVD) | Non-trivial $X \twoheadrightarrow Y$: $X$ superkey | Removes independent Cartesian-pair bloat |
+| **5NF** | Join Dependency (JD) | Every non-trivial JD implied by candidate keys | Rarely needed beyond ternary cyclic rules |
 
-Functional dependencies are about **what determines what**, not just about primary keys.
+**Verified PYQs:** `[Verified PYQ: 2025–26 BCS501, Q1(e) — 2m]` (*Define 3NF*); `[Verified PYQ: 2024–25 Q5(a) — 7m]` (*Book & Collection highest NF*); `[Verified PYQ: 2025–26 Q5(b) — 7m]` (*R(A..J) 2NF decomposition*).
 
 ---
-
-### Mistake 2: Thinking 2NF simply means "no partial dependency anywhere"
 
-More precisely, 2NF concerns **non-prime attributes** depending on a proper subset of a candidate key.
+## 5. Lossless join, chase tableau, dependency preservation & synthesis
 
-A partial dependency involving only prime attributes doesn't by itself violate the standard 2NF definition.
+### 5.1 Lossless vs. lossy join (spurious tuples)
 
----
+Splitting `R(A,B,C) = {(a1, x, c1), (a2, x, c2)}` into `AB = {(a1,x),(a2,x)}` and `BC = {(x,c1),(x,c2)}` and joining back produces **4 tuples** — the 2 originals **plus 2 spurious tuples `(a1,x,c2)` and `(a2,x,c1)`**! That decomposition is **lossy**.
 
-### Mistake 3: Thinking 3NF simply means "no transitive dependency"
+**Binary lossless join criterion** *(valid ONLY for splitting into **2** relations $R_1, R_2$!)*:
+Let $I = R_1 \cap R_2$. The split is **lossless** iff **$I^+ \supseteq R_1$ OR $I^+ \supseteq R_2$**. *(Never apply this binary rule blindly to 3+ relations — use the **Chase tableau**!)*
 
-That's a useful shortcut for understanding, but the **formal test** is:
+### 5.2 Multiway Chase (Tableau) algorithm
 
-```text
-For every non-trivial X → A:
+1. Build a table with 1 row per decomposed relation $R_i$ and 1 column per attribute $A_j$.
+2. Place **distinguished symbol $a_j$** if $A_j \in R_i$, else unique non-distinguished **$b_{ij}$**.
+3. Repeatedly pick any FD $X \to Y \in F$: if two+ rows share identical symbols across all columns of $X$, unify their symbols in every column of $Y$ (always prefer a distinguished $a_j$ if present; update matching $b$'s globally!).
+4. **Result:** The decomposition is **lossless iff some row becomes ALL distinguished symbols (`a_1, a_2, ..., a_n`)**!
 
-X is superkey
-OR
-A is prime
-```
+### 5.3 Verified PYQ Chase — `2024–25 BCS501, Q2(c)` (7 marks)
 
-Use the formal test when solving questions. ([RPI Computer Science](https://www.cs.rpi.edu/academics/courses/fall24/csci4380/fall2024/course_notes/normalization.html?utm_source=chatgpt.com "Normalization — CSCI 4380 Database Systems 1 documentation"))
+`R(P, Q, S, T, X, Y, Z, W)`, `F = { PQ → X, P → YX, Q → Y, Y → ZW }`.
 
----
+- **`D1 = [(P,Q,S,T), (P,T,X), (Q,Y), (Y,Z,W)]`:**
+  - Initial row 0 (`PQST`) has `a_P, a_Q, a_S, a_T, b_1(X), b_2(Y), b_3(Z), b_4(W)`.
+  - `P → YX` matches rows 0 & 1 (`a_P`): row 0 gets **`a_X`** (and shares `Y` symbol with row 1).
+  - `Q → Y` matches rows 0 & 2 (`a_Q`): row 0 gets **`a_Y`**.
+  - `Y → ZW` matches rows 0 & 3 (`a_Y`): row 0 gets **`a_Z` and `a_W`**!
+  - Row 0 is now **`[a_P, a_Q, a_S, a_T, a_X, a_Y, a_Z, a_W]`** → **`D1` is LOSSLESS!** *(Python-verified: dep-preserving? **False** — wait: `PQ→X` holds via `P→X`, `P→Y` is implied by `P→YX`, check projection in `D1`: `P→Y` is NOT inside `(PQST)` or `(PTX)` or `(QY)`! Python confirmed `pres=False`!)*
 
-### Mistake 4: Thinking BCNF and 3NF are the same
+- **`D2 = [(P,Q,S), (T,X), (Q,Y), (Y,Z,W)]`:**
+  - Apply `Q → Y` (rows 0, 2) and `Y → ZW` (rows 0, 2, 3): row 0 gains `a_Y, a_Z, a_W` → still missing `a_T, a_X`.
+  - Neither `S` nor `T` ever appears on any RHS, and no single part contains both `S` and `T`! No row can ever hold all `a`'s → **`D2` is LOSSY!**
 
-They aren't.
+### 5.4 Verified PYQ Chase — `2025–26 BCS501, Q2(c)` (7 marks)
 
-```text
-BCNF ⟹ 3NF
-3NF ⇏ BCNF
-```
+`R(A, B, C, D, E, F, G, H)`, `F = { AB→C, BC→D, E→F, G→F, H→A, FG→H }`.
+Decomposition: **`R1(A,B,C,D), R2(A,B,C,E,F), R3(A,D,F,G,H)`**.
 
-There are relations that satisfy 3NF but fail BCNF. ([RPI Computer Science](https://cs.rpi.edu/~sibel/csci4380/fall2026/course_notes/normalization.html?utm_source=chatgpt.com "Normalization — CSCI 4380 Database Systems 1 documentation"))
+1. **Dependency preservation:** `AB→C` ∈ R1 (and R2); `BC→D` ∈ R1; `E→F` ∈ R2; `G→F, H→A, FG→H` ∈ R3. Every FD lies inside at least one part → **PRESERVING = YES!**
+2. **Losslessness (Chase tableau):**
+   - Only `BC → D` fires (rows 0 & 1 agree on `a_B, a_C`), upgrading row 1's `D` to `a_D`!
+   - Initial states & final stable tableau:
+     - Row 0 (`ABCD`): `a_A, a_B, a_C, a_D, b_1, b_2, b_3, b_4`
+     - Row 1 (`ABCEF`): `a_A, a_B, a_C, a_D, a_E, a_F, b_6, b_7` *(missing `G, H`!)*
+     - Row 2 (`ADFGH`): `a_A, b_8, b_9, a_D, b_10, a_F, a_G, a_H` *(missing `B, C, E`!)*
+   - Neither `E` nor `G` appears on any RHS, and no part contains both → **NO full `a`-row → LOSSY!**
 
----
+### 5.5 Losslessness vs. dependency preservation (all 3 combinations!)
 
-### Mistake 5: Decomposing without checking lossless join
+| Decomposition Case | Example | Lossless? | Preserving? |
+| --- | --- | :---: | :---: |
+| **Both hold** | `R(A..J)` → `{ABC, ADE, DIJ, BF, FGH}` | Yes | Yes |
+| **Lossless, NOT preserving** | `R(A,B,C,D)` `{AB→C, C→B, C→D}` → `{AC, BCD}` *(lost `AB→C`!)* | Yes (`C→BCD`) | **No** |
+| **Preserving, NOT lossless** | `R(A,B,C,D)` `{A→B, C→D}` → `{AB, CD}` *(and `2025–26 Q2c`!)* | **No** | Yes |
 
-Normalization isn't:
+### 5.6 Two classic algorithms: 3NF Synthesis vs. BCNF Decomposition
 
-```text
-"Split the table as much as possible."
-```
+- **3NF Synthesis (guarantees Lossless + Dep-Preserving + 3NF):**
+  1. Compute minimal/canonical cover $F_c$ (group identical LHSs).
+  2. For each $X \to Y \in F_c$, create relation $R_i = X \cup Y$.
+  3. If *no* $R_i$ contains a candidate key of $R$, add one relation containing any candidate key.
+  4. Drop any schema completely contained inside another schema.
+- **BCNF Decomposition (guarantees Lossless + BCNF; may lose dep-preservation!):**
+  1. While some relation $R_i$ contains a non-trivial FD $X \to Y$ where $X$ is **not** a superkey of $R_i$:
+     - Replace $R_i$ with $R_{i1} = X \cup Y$ and $R_{i2} = R_i - (Y - X)$.
+  2. Repeat on new components using their projected FDs from $F^+$.
 
-The decomposition must preserve the information.
+### 5.7 Inclusion dependencies (INDs)
 
-A bad decomposition can create spurious tuples when the relations are joined back together. ([CSCI 3030U](https://csci3030u.science.ontariotechu.ca/chapter_3/chapter_3_section_4.html?utm_source=chatgpt.com "Decomposition: The Good, Bad, and Ugly – Database Systems & Concepts"))
+An **inclusion dependency** $R[X] \subseteq S[Y]$ states that every value of attribute set $X$ appearing in $R$ must also appear among values of $Y$ in $S$. It captures **inter-relation** referential integrity (e.g., `Enrollment[student_id] ⊆ Student[student_id]`, including composite FKs) — distinct from FDs, which constrain rows *within one relation*.
 
 ---
-
-## 53. 🧠 High-Yield Definitions
-
-#### Functional Dependency
-
-> A functional dependency `X → Y` means that the value of X determines the value of Y.
-
-#### 1NF
 
-> Every attribute contains atomic values and there are no repeating or multi-valued groups.
+## 6. Multivalued dependencies (4NF), join dependencies (5NF) and alternative design
 
-#### 2NF
+### 6.1 Multivalued dependencies (MVDs) & Fourth Normal Form (4NF)
 
-> A relation is in 1NF and every non-prime attribute is fully functionally dependent on every candidate key.
+Suppose a student has **multiple independent hobbies AND multiple independent languages**. To store everything accurately in `StudentInfo(SID, Hobby, Language)`, every hobby must pair with every language (**Cartesian product**):
 
-#### 3NF
+| SID | Hobby | Language |
+| --- | --- | --- |
+| 1 | Chess | Hindi |
+| 1 | Chess | English |
+| 1 | Music | Hindi |
+| 1 | Music | English |
 
-> For every non-trivial FD `X → A`, X is a superkey or A is a prime attribute.
+- **Formal MVD $X \twoheadrightarrow Y$:** For any two tuples agreeing on $X$, swapping their $Y$-values must yield two valid tuples already in the relation. *(Here `SID ↠ Hobby` and `SID ↠ Language`.)*
+- **Trivial MVD:** $Y \subseteq X$ OR $X \cup Y = R$.
+- **Why BCNF fails to catch it:** There are NO non-trivial FDs in `StudentInfo` — its only key is all 3 attributes `(SID, Hobby, Language)` — so it **IS in BCNF**, yet still has massive redundancy!
+- **4NF condition:** For every non-trivial MVD $X \twoheadrightarrow Y$, **$X$ must be a superkey**.
+- **4NF fix:** Split into **`StudentHobby(SID, Hobby)`** and **`StudentLanguage(SID, Language)`** → lossless join on `SID` recreates all 4 rows cleanly!
 
-#### BCNF
+*(Guardrail: an attribute holding multiple values in a document is NOT automatically a formal MVD — the two attribute sets must be **semantically independent** given $X$.)*
 
-> For every non-trivial FD `X → Y`, X must be a superkey.
+### 6.2 Join dependencies (JDs) & Fifth Normal Form (5NF / PJNF)
 
-#### Inclusion Dependency
+A **join dependency** $*(R_1, R_2, \dots, R_k)$ holds on $R$ iff every legal instance $r$ equals the natural join of its projections:
+$$r = \pi_{R_1}(r) \bowtie \pi_{R_2}(r) \bowtie \dots \bowtie \pi_{R_k}(r)$$
+*(An MVD is just the special case $k = 2$.)* **5NF** requires every non-trivial JD to be implied by the candidate keys of $R$.
 
-> Values in one attribute set must also occur in another attribute set.
+**Verified Supplier–Part–Project example** *(revisited from Unit I §5.5!)*:
+- **Case A (JD holds as business rule: *"s supplies p to j iff s supplies p, s works with j, and p is used by j"*):**
+  `R = {(s,p,j), (s,q,j), (t,p,j), (t,p,k)}`. Joining projections `SP ⋈ SJ ⋈ PJ` recovers **EXACTLY those 4 rows** (`(s,p,k)` rejected because `(s,k) ∉ SJ`). Splitting into `SP, SJ, PJ` is valid **5NF**!
+- **Case B (JD does NOT hold — no rule links the 3 pairs):**
+  `R = {(s,p,k), (s,q,j), (t,p,j)}`. Joining `SP ⋈ SJ ⋈ PJ` **invents spurious tuple `(s,p,j)`!** So splitting loses truth — keep the 3-column table!
 
-#### Lossless Decomposition
+**Verified PYQs:** `[Verified PYQ: 2024–25 BCS501, Q5(b) — 7m]` (*MVD with example*); `[Verified PYQ: 2025–26 BCS501, Q5(a) — 7m]` (*MVD/JD & normalization advantages*); `[Verified PYQ: 2023–24 KCS501, Q5(b) — 10m]` (*MVD, 4NF, 5NF*).
 
-> After decomposition and natural join, the original relation can be reconstructed exactly.
+### 6.3 Alternative database design approaches
 
-These formulations align with standard database theory references used in university database courses. ([RPI Computer Science](https://www.cs.rpi.edu/~sibel/csci4380/fall2026/lecture_notes/lecture7.html?utm_source=chatgpt.com "Lecture 7 - BCNF & 3NF Decompositions AND ER Models — CSCI 4380 Database Systems 1 documentation"))
+- **Top-down design:** Model business requirements as an ER/EER diagram → map to relations → verify/normalize with FDs.
+- **Bottom-up design (Synthesis):** Gather all attributes & FDs → compute minimal cover → synthesize 3NF tables.
+- **View integration:** Design separate departmental schemas first, then merge conflicting names/keys/constraints.
+- **Controlled denormalization:** Start from a clean normalized schema; selectively re-introduce redundant/cached columns (e.g., `order_total` or `available_copies`) **only** when measured read latency justifies the write/consistency maintenance cost (triggers or transactions!).
 
 ---
 
-## 54. 📝 Ultimate Revision Sheet
-
-```text
-FUNCTIONAL DEPENDENCY
-─────────────────────
-X → Y
-X = determinant
-Y = dependent
-```
-
-```text
-TRIVIAL FD
-──────────
-X → Y
-where Y ⊆ X
-```
-
-```text
-FULL FD
-───────
-Whole X is required to determine Y
-```
-
-```text
-PARTIAL FD
-──────────
-Part of composite key → non-prime attribute
-```
-
-```text
-TRANSITIVE DEPENDENCY
-─────────────────────
-A → B
-B → C
-therefore A → C
-```
-
-```text
-NORMALIZATION
-─────────────
-Reduce redundancy
-Prevent anomalies
-Organize relations
-```
-
-```text
-1NF
-───
-Atomic values
-```
-
-```text
-2NF
-───
-1NF
-+
-No partial dependency
-```
-
-```text
-3NF
-───
-2NF
-+
-For every X → A:
-X is superkey OR A is prime
-```
-
-```text
-BCNF
-────
-For every X → Y:
-X MUST be superkey
-```
-
-```text
-RELATIONSHIP
-────────────
-BCNF → 3NF → 2NF → 1NF
-```
-
-```text
-INCLUSION DEPENDENCY
-────────────────────
-R[X] ⊆ S[Y]
-
-Every X value in R
-must occur in Y of S
-```
+## End-of-Unit Revision & Exam Preparation
 
-```text
-LOSSLESS JOIN
-─────────────
-Decompose
-    ↓
-Join back
-    ↓
-Exactly original relation
-```
-
-For binary decomposition:
-
-```text
-(R1 ∩ R2) → R1
-        OR
-(R1 ∩ R2) → R2
-```
+### Quick revision
+- **Anomalies** (Insert/Update/Delete) come from cramming multiple entities into one table.
+- **Candidate key** = minimal superkey; start from `LHS-only ∪ Neither`.
+- **Minimal cover:** split RHS → remove extraneous LHS → drop redundant FD (delete first, then test!) → optionally group & check both directions.
+- **2NF:** check **every** candidate key. **3NF:** LHS superkey OR RHS prime. **BCNF:** LHS superkey only. **4NF:** MVD LHS superkey. **5NF:** JD implied by CKs.
+- **3NF synthesis** = always lossless & dep-preserving. **BCNF decomp** = always lossless, may lose dep-preservation.
+- **Binary lossless** uses intersection closure; **multiway lossless** uses the **Chase tableau**.
 
----
-
-## 55. The Most Important Mental Model
-
-Don't memorize normalization as four isolated definitions. Think of it as **four levels of removing bad dependency patterns**:
-
-```text
-                NORMALIZATION
-                      │
-                      ↓
-             Remove repeating values
-                      │
-                     1NF
-                      │
-                      ↓
-            Remove partial dependency
-                      │
-                     2NF
-                      │
-                      ↓
-           Remove transitive problems
-                      │
-                     3NF
-                      │
-                      ↓
-       Every determinant must be a key
-                      │
-                     BCNF
-```
+### Important rules & formulas
+- Binary lossless: $(R_1 \cap R_2)^+ \supseteq R_1$ or $(R_1 \cap R_2)^+ \supseteq R_2$.
+- Armstrong's axioms: Reflexivity, Augmentation, Transitivity (sound & complete).
+- 3NF vs. BCNF test: $\forall \text{ non-trivial } X \to A$: 3NF allows $A$ prime; BCNF does not.
 
-Or the brutally compact version:
+### Key Unit III comparisons
+- Full vs. Partial vs. Transitive FD *(§1.2)* · Prime vs. Non-prime *(§2.1)* · 1NF–5NF *(§4.5)* · 3NF vs. BCNF *(§4.4–4.5)* · Lossless vs. Lossy *(§5.1)* · Lossless vs. Dep-Preserving *(§5.5)* · 3NF Synthesis vs. BCNF Decomp *(§5.6)* · FD vs. MVD vs. JD *(§6)* · Normalization vs. Denormalization *(§6.3)*.
 
-```text
-1NF  → Atomic
-2NF  → No Partial
-3NF  → No Transitive
-BCNF → Determinant = Superkey
-```
+### Two-mark questions
+1. **[Verified PYQ: 2024–25, Q1(d)]** Find valid FDs in the 4-row `(X,Y,Z)` relation.
+2. **[Verified PYQ: 2024–25, Q1(e)]** List prime and non-prime attributes for `R(A,B,C,D,E)`, `F={AB→C, B→E, C→D}`.
+3. **[Verified PYQ: 2025–26, Q1(e)]** Define 3NF formally.
+4. **[Verified PYQ: 2023–24 KCS501, Q1(e)]** State Armstrong's inference rules for FDs.
 
-That four-line chain is worth memorizing **before** attempting normalization numericals.
+### Seven-mark questions
+1. **[Verified PYQ: 2024–25 Q5(b) / 2025–26 Q5(b)]** Find candidate keys for `R(A..J)` with `{AB→C, A→DE, B→F, F→GH, D→IJ}` and decompose to 2NF / explain MVD.
+2. **[Verified PYQ: 2024–25 Q2(c)]** Test `D1` and `D2` of `R(P,Q,S,T,X,Y,Z,W)` for lossless vs. lossy join.
+3. **[Verified PYQ: 2025–26 Q2(c)]** Test `R(A..H)` split `(ABCD, ABCEF, ADFGH)` for losslessness and dependency preservation.
+4. **[Verified PYQ: 2024–25 Q5(a)]** Find the highest normal form of `Book` and `Collection`.
+5. **[Verified PYQ: 2023–24 KCS501, Q5(a) & Q5(b)]** Compute canonical cover; explain MVD, 4NF, and 5NF.
 
----
+### Independent practice (Levels 1–3)
+- **Level 1:** For `R(A, B, C, D)` with `F = {A→B, B→C}`, find all candidate keys, prime attributes, and highest normal form.
+- **Level 2:** Compute a minimal cover of `F = {A→BC, CD→E, B→D, E→A}`.
+- **Level 3:** `R(A, B, C, D)`, `F = {AB→C, C→D, D→A}`. Find ALL candidate keys, decide the highest normal form, and test whether split `(AB, BCD)` is lossless and dependency-preserving.
 
-## Related Concepts
+> [!tip]- Check your answers
+> - **Level 1:** `A` and `D` never on RHS → seed `AD`. `(AD)^+ = {A,B,C,D}` → unique key **`AD`**. Prime `{A,D}`, non-prime `{B,C}`. `A→B` is a **partial dependency** on `AD` → **1NF** (fails 2NF).
+> - **Level 2:** Split `{A→B, A→C, CD→E, B→D, E→A}`. No LHS extraneous (check `CD→E`: $C^+=\{C\}$, $D^+=\{D\}$), no FD redundant! Minimal cover = **`{A→B, A→C, CD→E, B→D, E→A}`**.
+> - **Level 3:** `B` never on RHS. Test `AB^+ = ABCD`, `BC^+ = BCDA`, `BD^+ = BDAC` → **3 candidate keys: `AB`, `BC`, `BD`!** Every attribute is prime (`{A,B,C,D}`), so **3NF holds!** (`C→D` and `D→A` violate BCNF because `C, D` aren't superkeys.) Split `(AB, BCD)`: intersection is `B`, $B^+ = \{B\}$ → **LOSSY!**
 
-- [[DBMS - Knowledge Map|DBMS Knowledge Map]]
-- [[DBMS U02 - Relational Model and SQL|DBMS Unit 2 - Relational Data Model & Languages]]
-- [[DBMS - Relational Normalization|Relational Normalization (Summary Reference)]]
-- [[DBMS - Functional Dependency Verification|Functional Dependency Verification via SQL]]
-- [[DBMS - Transaction Processing Concepts|Transaction Processing Concepts]]
-- [[DBMS - Database Indexing|Database Indexing]]
+### Common misconceptions
+- *"2NF only needs to check the primary key."* → False; it must check **every candidate key**.
+- *"A relation with no transitive dependencies is always in 3NF."* → False; use the formal superkey-or-prime test!
+- *"Binary intersection test works for 3+ table decompositions."* → False; use the **Chase tableau**.
+- *"BCNF always preserves every functional dependency."* → False; use **3NF synthesis** if preservation is mandatory.
+- *"Any table with two multi-valued attributes satisfies a 4NF MVD."* → False; the two sets must be independent given $X$.
 
-#### Research basis
+### Active recall prompts
+1. Prove Union and Pseudotransitivity from Armstrong's three axioms.
+2. Trace the `AB` closure and 2NF/BCNF splits for `R(A..J)` from memory.
+3. Explain why `2025–26 Q2(c)` is dependency-preserving yet **lossy**.
+4. State the exact spurious-tuple counterexample for a 3-way Supplier–Part–Project split.
 
-The definitions and decomposition principles were cross-checked with database-design texts and university course material from BCcampus, Rensselaer Polytechnic Institute, University of Wollongong, University of Ontario Institute of Technology, and research literature on inclusion dependencies. ([BCcampus Open Publishing](https://opentextbc.ca/dbdesign01/chapter/chapter-12-normalization/?utm_source=chatgpt.com "Chapter 12 Normalization – Database Design – 2nd Edition"))
+### Self-assessment checklist
+- [ ] I can compute attribute closures, ALL candidate keys, and prime/non-prime sets cleanly.
+- [ ] I can derive a minimal/canonical cover and verify equivalence in both directions.
+- [ ] I can test 1NF, 2NF, 3NF, BCNF, 4NF, and 5NF strictly using formal rules.
+- [ ] I can run binary lossless checks, multiway Chase tableaux, and dependency-preservation checks.
+- [ ] I can apply both 3NF Synthesis and BCNF Decomposition and explain their trade-off.

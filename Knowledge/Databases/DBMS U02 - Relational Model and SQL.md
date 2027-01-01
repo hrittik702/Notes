@@ -1,1290 +1,625 @@
 ---
 type: unit
-course: DBMS
+course: Database Management System
+course_code: BCS501
 unit: 2
-aliases:
-  - DBMS Unit 2 - Relational Data Model, Relational Languages & SQL
-  - Relational Model and SQL
-  - Relational Algebra
-  - Relational Calculus
-  - Unit 2
+priority: Very high
+status: active
 tags:
   - dbms
-  - dbms/unit-02
+  - bcs501
+  - unit-2
+aliases:
+  - Unit II
+  - DBMS - Structured Query Language
+  - Structured Query Language
+  - DBMS - SQL Joins
+  - SQL Joins
+  - Database Indexing
+  - DBMS - Database Indexing
+  - Oracle PL/SQL
+  - DBMS - Oracle Database and PL-SQL
 ---
 
-# DBMS Unit 2 - Relational Data Model & Relational Languages 
+# Unit II — Relational Model and SQL
 
-## 1. Relational Data Model
+**Preparation priority: Very high (25% suggested study share).** This unit bridges formal relational theory (**Relational Model, Integrity, Relational Algebra, TRC/DRC**) with practical executable **SQL (MySQL 8.4 verified)**, **ShelfWise integration**, **Indexing**, and **Oracle PL/SQL (manually reviewed)**.
 
-### 1.1 What is the Relational Data Model?
-
-The **relational data model** represents data in the form of **relations**, which we commonly visualize as tables.
-
-A relation consists of:
-
-- **Rows** → tuples
-- **Columns** → attributes
-- **Allowed values of an attribute** → domain
-
-For example:
-
-#### STUDENT
-
-| Roll_No | Name  | Branch | Age | Dept_ID |
-| ------: | ----- | ------ | --: | ------: |
-|     101 | Amit  | IT     |  20 |      10 |
-|     102 | Riya  | CSE    |  21 |      10 |
-|     103 | Karan | ECE    |  20 |      20 |
-
-Here:
-
-- `STUDENT` = relation
-
-- `Roll_No`, `Name`, `Branch`, `Age`, `Dept_ID` = attributes
-
-- `(101, Amit, IT, 20, 10)` = one tuple
-
-- Possible values of `Age` = its domain
-
-
-The relational model is the basis for relational query languages including relational algebra, relational calculus and SQL. University database courses commonly treat the relational model, algebra/calculus and SQL as connected parts of the same query-language foundation. ([Oxford CS Department](https://www.cs.ox.ac.uk/teaching/courses/2025-2026/databases/?utm_source=chatgpt.com "Databases"))
-
-### 1.2 Relation
-
-A **relation** is a set of tuples having the same attributes.
-
-Example:
-
-```text
-STUDENT(Roll_No, Name, Branch, Age)
-```
-
-This is the **relation schema**.
-
-An actual instance could be:
-
-```text
-101  Amit   IT   20
-102  Riya   CSE  21
-103  Karan  ECE  20
-```
-
-### 1.2 Attribute
-
-An **attribute** is a property/characteristic of an entity.
-
-Example:
-
-```text
-STUDENT(Roll_No, Name, Age, Branch)
-```
-
-Attributes are:
-
-```text
-Roll_No
-Name
-Age
-Branch
-```
-
-In a table, attributes correspond to **columns**.
-
-### 1.3 Tuple
-
-A **tuple** represents one record in a relation.
-
-Example:
-
-```text
-(101, 'Amit', 20, 'IT')
-```
-
-In a table, a tuple corresponds to a **row**.
-
-#### Easy memory trick
-
-```text
-Relation  → Table
-Attribute → Column
-Tuple     → Row
-```
-
-### 1.4 Domain
-
-A **domain** is the set of valid values an attribute can take.
-
-For example:
-
-```text
-Age → integers from 17 to 30
-Gender → {Male, Female, Other}
-Branch → {IT, CSE, ECE, ME}
-```
-
-So:
-
-```text
-Branch = "Banana"
-```
-
-would violate the intended domain.
-
-Domain restrictions are fundamental because a **database should not accept arbitrary garbage** simply because a human managed to type it into a keyboard. Oracle describes data types as defining the domain of values that columns can contain. ([Oracle Documentation](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/Data-Types.html?source=%3Aso%3Ach%3Aor%3Aawr%3A%3A%3A%3A&utm_source=chatgpt.com "Data Types"))
+> [!info] Syllabus scope (AKTU BCS501, printed p. 4, 3-1-0)
+> **Relational Data Model and Language:** Relational Data Model Concepts, Integrity Constraints, Entity Integrity, Referential Integrity, Keys Constraints, Domain Constraints, Relational Algebra, Relational Calculus (Tuple and Domain). **SQL:** Characteristics, Advantages, Data Types & Literals, Types of SQL Commands, SQL Operators & Procedures, Tables, Views & Indexes, Queries & Subqueries, Aggregate Functions, Insert/Update/Delete, Joins, Unions, Intersection, Minus, Cursors, Triggers, Procedures in SQL/PL SQL.
 
 ---
 
-## 2. Relation Schema vs Relation Instance
+## 1. Relational model and integrity constraints
 
-This is a common exam question.
+### 1.1 Mathematical relation vs. SQL table
 
-### 2.1 Relation Schema
+| Term | Formal Relational Model Meaning | University Example (`Enrollment`) |
+| --- | --- | --- |
+| **Relation schema** | Table name + attributes + domains | `Enrollment(student_id: INT, course_id: INT, score: INT)` |
+| **Relation instance / state** | Current set of tuples conforming to the schema | `{(1,10,84), (1,20,76), (2,10,NULL)}` |
+| **Tuple** | One row (record) | `(1, 10, 84)` |
+| **Attribute** | One named column | `score` |
+| **Domain** | Set of permitted atomic values | `INT` constrained to `[0, 100]` |
+| **Degree (arity)** | Number of attributes (columns) | `3` |
+| **Cardinality (of a relation)** | Number of tuples (rows) | `3` *(do NOT confuse with ER relationship cardinality like `1:N`!)* |
+| **NULL** | Missing, unknown, or not-applicable marker — **NOT zero or empty string** | Dev's ungraded score `NULL` |
 
-Describes the **structure** of a relation.
+**Three critical differences between classical relational theory and SQL:**
+1. **Set vs. Bag semantics:** Mathematical relations are **sets** (zero duplicate tuples). SQL tables/queries use **bag (multiset)** semantics by default — use `SELECT DISTINCT` to eliminate duplicates.
+2. **Tuple order:** Neither a mathematical relation nor a SQL table guarantees row order. **SQL result ordering is never guaranteed without `ORDER BY`.**
+3. **Attribute order:** Named attributes are accessed by name, though positional `INSERT INTO t VALUES (...)` depends on column order.
 
-```text
-STUDENT(Roll_No, Name, Branch, Age)
-```
+### 1.2 Integrity constraints & referential actions
 
-It tells us:
+Integrity constraints prevent invalid data from entering the database — acting as an unbypassable safety net across every application.
 
-- relation name
-    
-- attribute names
-    
-- structure
-    
+| Constraint | Rule | DDL Mechanism | Invalid Insert Example |
+| --- | --- | --- | --- |
+| **Domain integrity** | Every value belongs to the declared type/range | Type, `CHECK`, `NOT NULL`, `DEFAULT` | `score = 120` rejected by `CHECK (score BETWEEN 0 AND 100)` |
+| **Key constraint** | No two tuples share the same key value | `PRIMARY KEY`, `UNIQUE` | Duplicate `student_id = 1` rejected |
+| **Entity integrity** | **No attribute of a Primary Key may be `NULL`** | `PRIMARY KEY` (implies `NOT NULL`) | `(NULL, 'Riya')` rejected |
+| **Referential integrity** | Every non-NULL foreign key must match an existing referenced key | `FOREIGN KEY ... REFERENCES` | `enrollment(99, 10, 80)` fails (`ERROR 1452` in MySQL 8.4 — no student 99!) |
 
-The schema normally changes infrequently.
+**Additional constraint subtleties:**
+- **Composite FK:** References an ordered list of columns; if any component is `NULL` under default SQL `MATCH SIMPLE`, the check is skipped — mark required FK columns `NOT NULL`.
+- **`CHECK` + `NULL`:** A `CHECK` constraint passes when the expression evaluates to `TRUE` **or `UNKNOWN`**. Pair `CHECK` with `NOT NULL` if missing values must be rejected.
+- **`ON DELETE` / `ON UPDATE` referential actions:**
+  - **`CASCADE`:** Automatically delete/update referencing child rows when parent changes.
+  - **`SET NULL`:** Set child FK to `NULL` (requires nullable FK column).
+  - **`RESTRICT` / `NO ACTION`:** Reject the parent delete/update if children still reference it. *(In MySQL InnoDB, `RESTRICT` and `NO ACTION` both reject immediately; in PostgreSQL/Oracle, `NO ACTION` can be deferred to end-of-transaction.)*
 
-
-### 2.2 Relation Instance
-
-Contains the **actual data** at a particular moment.
-
-```text
-101 | Amit  | IT  | 20
-102 | Riya  | CSE | 21
-```
-
-The instance changes whenever we insert, update or delete data.
-
-#### Remember
-
-```text
-Schema   = Design / structure
-Instance = Current data
-```
-
----
-
-## 3. Degree and Cardinality
-
-### 3.1 Degree
-
-The **degree** of a relation is the number of attributes.
-
-Example:
-
-```text
-STUDENT(Roll_No, Name, Branch, Age)
-```
-
-There are 4 attributes.
-
-Therefore:
-
-```text
-Degree = 4
-```
-
-### 3.2 Cardinality
-
-The **cardinality** of a relation is the number of tuples.
-
-If:
-
-```text
-STUDENT
-101 Amit
-102 Riya
-103 Karan
-104 Neha
-```
-
-then:
-
-```text
-Cardinality = 4
-```
-
-#### Don't confuse them
-
-```text
-Degree     → Number of columns
-Cardinality → Number of rows
-```
+**Verified PYQs:** `[Verified PYQ: 2025–26 BCS501, Q1(d) — 2m & Q4(b) — 7m]` (*Domain, Key, Entity, Referential integrity*); `[Verified PYQ: 2023–24 KCS501, Q1(c–d) — 2m]`.
 
 ---
 
-## 4. Keys and Key Constraints
+## 2. Relational algebra
 
-A **key** is an attribute or set of attributes used to identify tuples uniquely.
+**Relational algebra (RA)** is a **procedural** formal query language: you specify *which* operators to apply and *in what order*. Because every operator takes relation(s) and outputs a **relation** (**closure property**), expressions can be nested arbitrarily. Classical RA uses **set semantics** (automatic duplicate elimination).
 
-Consider:
+### Consistent University Dataset (used throughout §§2–3)
 
-```text
-STUDENT(
-    Roll_No,
-    Name,
-    Email,
-    Phone,
-    Dept_ID
-)
+- `Student(SID, Name)`: `{(1, 'Asha'), (2, 'Dev'), (3, 'Mira')}`
+- `Course(CID, Title)`: `{(10, 'DBMS'), (20, 'OS')}`
+- `Enrollment(SID, CID, Score)`: `{(1, 10, 84), (1, 20, 76), (2, 10, NULL)}`
+
+### 2.1 Complete operator reference
+
+| Operator | Notation | Meaning | Worked Example & Result |
+| --- | --- | --- | --- |
+| **Selection** | $\sigma_p(R)$ | Keep **rows** satisfying predicate $p$ | $\sigma_{\text{CID}=10}(\text{Enrollment}) = \{(1,10,84),(2,10,\text{NULL})\}$ |
+| **Projection** | $\pi_A(R)$ | Keep **columns** $A$ (drops duplicates!) | $\pi_{\text{SID}}(\text{Enrollment}) = \{(1),(2)\}$ *(only one `1`, unlike SQL `SELECT`!)* |
+| **Rename** | $\rho_{S(a_1,\dots)}(R)$ | Rename relation and/or attributes (vital for self-joins) | $\rho_{E1}(\text{Employee})$ |
+| **Union** | $R \cup S$ | Tuples in $R$ OR $S$ *(union-compatible!)* | `{1, 2} ∪ {2, 3} = {1, 2, 3}` |
+| **Difference** | $R - S$ | Tuples in $R$ NOT in $S$ *(union-compatible!)* | $\pi_{\text{SID}}(\text{Student}) - \pi_{\text{SID}}(\text{Enrollment}) = \{(3)\}$ *(Mira: enrolled in NO course!)* |
+| **Intersection** | $R \cap S$ | Tuples in BOTH $R$ and $S$ *(derived: $R - (R-S)$)* | `{1, 2} ∩ {2, 3} = {2}` |
+| **Cartesian Product** | $R \times S$ | Every tuple of $R$ paired with every tuple of $S$ | `|Student × Course| = 3 × 2 = 6` tuples |
+| **Theta Join** | $R \bowtie_\theta S$ | $\sigma_\theta(R \times S)$ — any condition $\theta$ | `Student ⋈_{Student.SID = Enrollment.SID} Enrollment` |
+| **Equijoin** | $R \bowtie_{A=B} S$ | Theta join using only `=` (keeps both join columns) | Keeps both `Student.SID` and `Enrollment.SID` |
+| **Natural Join** | $R \bowtie S$ | Equality on **ALL** shared column names (keeps 1 copy) | **Hazard:** If two tables share an unrelated column like `updated_at` or `name`, Natural Join erroneously joins on it too! |
+| **Outer Joins** *(extended)* | `⟕`, `⟖`, `⟗` | Left / Right / Full — keeps unmatched rows padded with `NULL` | `Student ⟕ Enrollment` keeps `(3, 'Mira', NULL, NULL)` |
+| **Semi-join** | $R \ltimes_\theta S$ | Keep tuples of $R$ that have **≥ 1 match** in $S$ *(returns $R$'s columns only)* | $\pi_R(R \bowtie_\theta S)$ |
+| **Division** | $R \div S$ | **"For ALL"** quantifier query | See worked trace below |
+
+*(Extended RA also adds **generalized projection** $\pi_{x, y+1}(R)$ and **grouping/aggregation** ${}_{G}\mathcal{G}_{\text{agg}(A)}(R)$ — e.g., ${}_{\text{CID}}\mathcal{G}_{\text{COUNT}(\text{SID})}(\text{Enrollment})$.)*
+
+### 2.2 Multi-operation RA example & expression tree
+
+*Query:* Find the names of students enrolled in course `10`.
+
+$$\pi_{\text{Name}}\!\left(\text{Student} \bowtie_{\text{Student.SID}=\text{Enrollment.SID}} \sigma_{\text{CID}=10}(\text{Enrollment})\right)$$
+
+```mermaid
+flowchart LR
+    accTitle: Relational algebra expression tree for course 10 students
+    accDescr: Filter Enrollment to CID 10 first, join matching rows with Student on SID, and project distinct Name values producing Asha and Dev.
+    E["Enrollment (3 rows)"] --> SEL["σ CID = 10<br/>{(1,10,84), (2,10,NULL)}"]
+    SEL --> J["⋈ SID = SID"]
+    S["Student (3 rows)"] --> J
+    J --> P["π Name<br/>{Asha, Dev}"]
 ```
 
-### 4.1 Candidate Key
+### 2.3 Relational division step by step ("for EVERY" query)
 
-A **candidate key** is a **minimal set of attributes** that uniquely identifies a tuple.
+*Question:* Find students enrolled in **ALL** courses.
+Let $E = \pi_{\text{SID, CID}}(\text{Enrollment}) = \{(1,10), (1,20), (2,10)\}$ and $C = \pi_{\text{CID}}(\text{Course}) = \{10, 20\}$.
 
-That means:
+1. **Candidate students:** $K = \pi_{\text{SID}}(E) = \{1, 2\}$.
+2. **All required pairs:** $K \times C = \{(1,10), (1,20), (2,10), (2,20)\}$.
+3. **Missing pairs:** $(K \times C) - E = \{(2,20)\}$ *(student 2 is missing course 20!)*.
+4. **Disqualified candidates:** $\pi_{\text{SID}}\big((K \times C) - E\big) = \{2\}$.
+5. **Final answer:** $E \div C = K - \{2\} = \mathbf{\{1\}}$ (**Asha**).
 
-> It uniquely identifies a tuple, and no attribute can be removed while retaining uniqueness.
+$$\boxed{R \div S = \pi_{X}(R) - \pi_{X}\!\big((\pi_{X}(R) \times S) - R\big)}$$
 
-Suppose:
+*(Edge case: if $C$ is empty, SQL double `NOT EXISTS` returns ALL students in `Student`, whereas classical division over $E$ draws candidates only from $\pi_{\text{SID}}(E)$!)*
 
-```text
-Roll_No → unique
-Email   → unique
-```
+### 2.4 Verified PYQ — 2024–25 BCS501, Q4(b) (7 marks): `S`, `P`, `SP`
 
-Then:
+Schemas: `S(S#, SNAME, SCITY, TURNOVER)`, `P(P#, WEIGHT, COLOR, COST, SELLING_PRICE)`, `SP(S#, P#, QTY)`.
 
-```text
-Candidate Keys:
-{Roll_No}
-{Email}
-```
+| # | Query Requirement | Relational Algebra Expression |
+| --- | --- | --- |
+| i | All details of suppliers from `CALCUTTA` with `TURNOVER = 80` | $\sigma_{\text{SCITY}='CALCUTTA' \land \text{TURNOVER}=80}(S)$ |
+| ii | Part numbers weighing between 25 and 55 | $\pi_{P\#}\big(\sigma_{\text{WEIGHT} \ge 25 \land \text{WEIGHT} \le 55}(P)\big)$ |
+| iii | Part numbers where cost > selling price | $\pi_{P\#}\big(\sigma_{\text{COST} > \text{SELLING\_PRICE}}(P)\big)$ |
+| iv | Part numbers whose color is `'red'` or `'black'` | $\pi_{P\#}\big(\sigma_{\text{COLOR}='red' \lor \text{COLOR}='black'}(P)\big)$ |
+| v | `SNAME` where `S#` is `101` | $\pi_{\text{SNAME}}\big(\sigma_{S\#=101}(S)\big)$ |
 
-### 4.2 Primary Key
+**Verified PYQs:** `[Verified PYQ: 2025–26 BCS501, Q1(c) — 2m]` (*Define Relational Algebra*); `[Verified PYQ: 2024–25 BCS501, Q4(b) — 7m]`.
 
-One candidate key is selected as the **primary key**.
+---
 
-Example:
+## 3. Relational calculus (TRC and DRC)
+
+While Relational Algebra is **procedural** (*how*), **Relational Calculus** is **declarative** (*what* properties output tuples must satisfy). It uses first-order predicate logic: **$\exists$** (*there exists*), **$\forall$** (*for all*), **free variables** (appear in the output), and **bound variables** (quantified by $\exists$ or $\forall$).
+
+### 3.1 Tuple Relational Calculus (TRC) — variables range over **rows**
+- General form: $\{ t \mid P(t) \}$.
+- *Query 1 (students in course 10):*
+  $$\{ s.\text{Name} \mid \text{Student}(s) \land \exists e\big(\text{Enrollment}(e) \land e.\text{SID} = s.\text{SID} \land e.\text{CID} = 10\big) \}$$
+- *Query 2 (students enrolled in **ALL** courses — universal quantifier $\forall$):*
+  $$\{ s.\text{Name} \mid \text{Student}(s) \land \forall c\big(\text{Course}(c) \to \exists e(\text{Enrollment}(e) \land e.\text{SID} = s.\text{SID} \land e.\text{CID} = c.\text{CID})\big) \}$$
+
+### 3.2 Domain Relational Calculus (DRC) — variables range over **attribute values**
+- General form: $\{ \langle x_1, \dots, x_k \rangle \mid P(x_1, \dots, x_k) \}$.
+- *Query 1 (students in course 10):*
+  $$\{ \langle n \rangle \mid \exists s\,\exists g\big(\text{Student}(s, n) \land \text{Enrollment}(s, 10, g)\big) \}$$
+- *Query 2 (students enrolled in **ALL** courses):*
+  $$\{ \langle n \rangle \mid \exists s\big(\text{Student}(s, n) \land \forall c\,\forall t(\text{Course}(c, t) \to \exists g\,\text{Enrollment}(s, c, g))\big) \}$$
+
+### 3.3 Safe expressions & expressive equivalence
+
+> [!warning] Unsafe calculus expressions!
+> Consider $\{ t \mid \neg \text{Student}(t) \}$. This requests *every conceivable tuple in the universe that is NOT a student* — an **infinite** result! A calculus expression is **safe (domain-independent)** only if every output value is restricted to the active domain (values appearing in the database tables or explicitly named constants).
+
+**Codd's Theorem:** Classical Relational Algebra, Safe TRC, and Safe DRC all have **identical expressive power**.
+
+| Paradigm | Type | Variables | Example Focus |
+| --- | --- | --- | --- |
+| **Relational Algebra** | Procedural | Relations | Step-by-step operator tree |
+| **TRC** | Declarative | Tuples (rows) | Predicate over rows (`s.Name`) |
+| **DRC** | Declarative | Atomic values | Predicate over columns (`⟨n⟩`) |
+| **SQL** | Mostly declarative | Table aliases | Practical bag-semantics language + aggregation |
+
+---
+
+## 4. SQL foundations, commands, operators and three-valued logic
+
+### 4.1 Characteristics, data types & dialects
+
+**Characteristics/Advantages:** Declarative, standardized (ISO SQL), portable core, English-like syntax, integrates DDL/DML/DCL/TCL, allows optimizer-driven execution, supports views/constraints/transactions.
+
+| Type | Exact / Approx? | Purpose & Dialect Notes |
+| --- | --- | --- |
+| `INT` / `INTEGER` | Exact | Whole numbers |
+| `DECIMAL(p, s)` / `NUMERIC` | **Exact** | Money & salaries (Oracle uses `NUMBER(p,s)`) |
+| `FLOAT` / `DOUBLE` | **Approximate** | Scientific measurements — never use for exact currency |
+| `CHAR(n)` / `VARCHAR(n)` | Text | Fixed vs. variable length (Oracle uses `VARCHAR2(n)`); **always single-quote strings** `'ABC'` |
+| `DATE` / `TIMESTAMP` | Temporal | ISO literal `DATE '2027-01-08'` |
+| `BOOLEAN` | Logic | Native in PostgreSQL; MySQL aliases `TINYINT(1)` |
+
+**Key dialect differences to keep separate:**
+- Row limiting: MySQL/PostgreSQL `LIMIT n` vs. Standard/Oracle `FETCH FIRST n ROWS ONLY`.
+- Difference set op: Standard/PostgreSQL/MySQL (8.0.31+) `EXCEPT` vs. Oracle `MINUS`.
+- Auto keys: MySQL `AUTO_INCREMENT` vs. Standard/PostgreSQL/Oracle `GENERATED AS IDENTITY` (or Oracle `SEQUENCE`).
+
+### 4.2 Command categories & DDL transactional behavior
+
+| Category | Commands | DDL Transactional Nuance |
+| --- | --- | --- |
+| **DDL** | `CREATE`, `ALTER`, `DROP`, `TRUNCATE` | **MySQL & Oracle:** most DDL causes an **implicit commit** (cannot roll back!). **PostgreSQL:** most DDL *is* transactional and rollback-safe. |
+| **DML** | `INSERT`, `UPDATE`, `DELETE`, `SELECT` | Rollback-safe inside transactions |
+| **DCL** | `GRANT`, `REVOKE` | Manage user privileges |
+| **TCL** | `COMMIT`, `ROLLBACK`, `SAVEPOINT` | Define atomicity boundaries |
+
+**`DELETE` vs. `TRUNCATE` vs. `DROP` (`[Verified PYQ: 2024–25 BCS501, Q1(b) — 2m]`):**
+
+| Aspect | `DELETE` | `TRUNCATE` | `DROP` |
+| --- | --- | --- | --- |
+| Category | DML | DDL | DDL |
+| Row filtering | Supports `WHERE` | Removes **ALL** rows (no `WHERE`) | Removes rows **AND table definition** |
+| Rollback? | Yes (within transaction) | MySQL/Oracle: implicit commit (no); PostgreSQL: yes | Same DDL rule |
+| Triggers fire? | Yes (row triggers) | Usually no | No |
+| Table structure | Kept | Kept (resets auto-increment in MySQL) | **Destroyed** |
+
+### 4.3 Operators & SQL Three-Valued Logic (`TRUE`, `FALSE`, `UNKNOWN`)
+
+Every SQL predicate involving `NULL` produces **`UNKNOWN`**:
+
+| $p$ | $q$ | $p \text{ AND } q$ | $p \text{ OR } q$ | $\text{NOT } p$ |
+| --- | --- | --- | --- | --- |
+| `TRUE` | `UNKNOWN` | `UNKNOWN` | `TRUE` | `FALSE` |
+| `FALSE` | `UNKNOWN` | `FALSE` | `UNKNOWN` | `TRUE` |
+| `UNKNOWN` | `UNKNOWN` | `UNKNOWN` | `UNKNOWN` | `UNKNOWN` |
+
+- `WHERE` keeps **only `TRUE`** rows (discards both `FALSE` and `UNKNOWN`).
+- `column = NULL` always returns `UNKNOWN` → **always use `IS NULL` or `IS NOT NULL`!**
+- **The `NOT IN` + `NULL` trap (live verified in MySQL 8.4.13!):**
+  Given `student_id ∈ {1, 2, 3}` and `t_null(x) = {1, NULL}`:
+  - `SELECT COUNT(*) FROM student WHERE student_id NOT IN (SELECT x FROM t_null);` → **`0`**! *(Because `2 ≠ 1 AND 2 ≠ NULL` = `TRUE AND UNKNOWN` = `UNKNOWN`!)*
+  - `SELECT COUNT(*) FROM student s WHERE NOT EXISTS (SELECT 1 FROM t_null t WHERE t.x = s.student_id);` → **`2`** (Dev & Mira — safe!).
+
+### 4.4 University sample fixture (MySQL 8.4 / PostgreSQL compatible)
 
 ```sql
-CREATE TABLE Student (
-    Roll_No NUMBER PRIMARY KEY,
-    Name VARCHAR2(50),
-    Email VARCHAR2(100)
+CREATE TABLE student (
+    student_id INT PRIMARY KEY,
+    name       VARCHAR(30) NOT NULL
 );
+CREATE TABLE course (
+    course_id INT PRIMARY KEY,
+    title     VARCHAR(30) NOT NULL
+);
+CREATE TABLE enrollment (
+    student_id INT NOT NULL,
+    course_id  INT NOT NULL,
+    score      INT CHECK (score BETWEEN 0 AND 100),
+    PRIMARY KEY (student_id, course_id),
+    FOREIGN KEY (student_id) REFERENCES student(student_id),
+    FOREIGN KEY (course_id) REFERENCES course(course_id)
+);
+INSERT INTO student VALUES (1, 'Asha'), (2, 'Dev'), (3, 'Mira');
+INSERT INTO course VALUES (10, 'DBMS'), (20, 'OS');
+INSERT INTO enrollment VALUES (1, 10, 84), (1, 20, 76), (2, 10, NULL);
 ```
 
-A primary key must be:
-
-- unique
-    
-- non-null
-    
-
-Oracle documents a primary key as combining `NOT NULL` and uniqueness. ([Oracle Documentation](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/constraint.html?utm_source=chatgpt.com "constraint <meta property=\"og:title\" content=\"constraint</em\"> <meta name=\"application-name\" content=\"SQL Language Reference\"> <meta property=\"og:description\" content=\"Describes SQL grammar and usage.\"> <meta name=\"description\" content=\"Describes SQL grammar and usage.\"> <meta name=\"dcterms.dateCopyrighted\" content=\"2026\"> <meta name=\"dcterms.identifier\" content=\"G57157-07\"> <meta name=\"dcterms.product\" content=\"en/database/oracle/oracle-database/26\"> <meta name=\"dcterms.isVersionOf\" content=\"SQLRF\"> <meta name=\"keywords\" content> <!-- Additional metadata for Learn --> <link rel=\"first\" href=\"./index.html\" title=\"First Page\" type=\"text/html\"> <link rel=\"contents\" href=\"./toc.htm\" title=\"Table of Contents\" type=\"text/html\"> <link rel=\"stylesheet\" href=\"/sp_common/book-template/ohc-book-template/css/book.css\"> <link rel=\"shortcut icon\" href=\"/sp_common/book-template/ohc-common/img/favicon.ico\"> <meta name=\"robots\" content=\"all\"> <link rel=\"schema.dcterms\" href=\"http://purl.org/dc/terms/\"> <script> document.write('<style type=\"text/css\">'); document.write('body > .noscript, body > .noscript ~ * { opacity: 0; }'); document.write('</style>'); </script> <script data-main=\"/sp_common/book-template/ohc-book-template/js/book-config\" src=\"/sp_common/book-template/requirejs/require.js\"></script> <script> if (window.require === undefined) { document.write('<script data-main=\"./sp_common/book-template/ohc-book-template/js/book-config\" src=\"./sp_common/book-template/requirejs/require.js\"><\/script>'); document.write('<link href=\"./sp_common/book-template/ohc-book-template/css/book.css\" rel=\"stylesheet\">'); } </script>"))
-
-### 4.3 Alternate Key
-
-Candidate keys that are **not selected as the primary key** are called alternate keys.
-
-Suppose:
-
-```text
-Candidate keys:
-Roll_No
-Email
-```
-
-If:
-
-```text
-Roll_No → Primary Key
-```
-
-then:
-
-```text
-Email → Alternate Key
-```
-
-### 4.4 Super Key
-
-A **super key** is any set of attributes that uniquely identifies a tuple.
-
-Possible super keys:
-
-```text
-{Roll_No}
-{Email}
-{Roll_No, Name}
-{Roll_No, Branch}
-{Email, Name}
-```
-
-The extra attributes are allowed.
-
-For example:
-
-```text
-{Roll_No, Name}
-```
-
-can uniquely identify a student, but `Name` isn't necessary.
-
-### 4.5 Composite Key
-
-A key consisting of **more than one attribute** is called a composite key.
-
-Example:
-
-```text
-ENROLLMENT(Student_ID, Course_ID, Marks)
-```
-
-A student can take many courses and a course can have many students.
-
-So:
-
-```text
-(Student_ID, Course_ID)
-```
-
-can uniquely identify an enrollment.
-
-```sql
-PRIMARY KEY (Student_ID, Course_ID)
-```
-
-### 5.6 Foreign Key
-
-A **foreign key** is an attribute that refers to a key in another table.
-
-Example:
-#### DEPARTMENT
-
-|Dept_ID|Dept_Name|
-|--:|---|
-|10|IT|
-|20|CSE|
-#### STUDENT
-
-|Roll_No|Name|Dept_ID|
-|--:|---|--:|
-|101|Amit|10|
-|102|Riya|10|
-|103|Karan|20|
-
-Here:
-
-```text
-DEPARTMENT.Dept_ID
-        ↑
-        │
-STUDENT.Dept_ID
-```
-
-`STUDENT.Dept_ID` is a foreign key referencing `DEPARTMENT.Dept_ID`.
-
-Oracle defines a foreign-key constraint as requiring values in one table to match values in another table. ([Oracle Documentation](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/constraint.html?utm_source=chatgpt.com "constraint <meta property=\"og:title\" content=\"constraint</em\"> <meta name=\"application-name\" content=\"SQL Language Reference\"> <meta property=\"og:description\" content=\"Describes SQL grammar and usage.\"> <meta name=\"description\" content=\"Describes SQL grammar and usage.\"> <meta name=\"dcterms.dateCopyrighted\" content=\"2026\"> <meta name=\"dcterms.identifier\" content=\"G57157-07\"> <meta name=\"dcterms.product\" content=\"en/database/oracle/oracle-database/26\"> <meta name=\"dcterms.isVersionOf\" content=\"SQLRF\"> <meta name=\"keywords\" content> <!-- Additional metadata for Learn --> <link rel=\"first\" href=\"./index.html\" title=\"First Page\" type=\"text/html\"> <link rel=\"contents\" href=\"./toc.htm\" title=\"Table of Contents\" type=\"text/html\"> <link rel=\"stylesheet\" href=\"/sp_common/book-template/ohc-book-template/css/book.css\"> <link rel=\"shortcut icon\" href=\"/sp_common/book-template/ohc-common/img/favicon.ico\"> <meta name=\"robots\" content=\"all\"> <link rel=\"schema.dcterms\" href=\"http://purl.org/dc/terms/\"> <script> document.write('<style type=\"text/css\">'); document.write('body > .noscript, body > .noscript ~ * { opacity: 0; }'); document.write('</style>'); </script> <script data-main=\"/sp_common/book-template/ohc-book-template/js/book-config\" src=\"/sp_common/book-template/requirejs/require.js\"></script> <script> if (window.require === undefined) { document.write('<script data-main=\"./sp_common/book-template/ohc-book-template/js/book-config\" src=\"./sp_common/book-template/requirejs/require.js\"><\/script>'); document.write('<link href=\"./sp_common/book-template/ohc-book-template/css/book.css\" rel=\"stylesheet\">'); } </script>"))
-
-### Types of Keys in DBMS
-
-| Key Type          | Uniqueness? | NULL Allowed? | Example                        |
-| ----------------- | ----------: | ------------: | ------------------------------ |
-| **Candidate Key** |           ✅ |             ❌ | `{Roll_No}`, `{Email}`         |
-| **Primary Key**   |           ✅ |             ❌ | `Roll_No`                      |
-| **Alternate Key** |           ✅ |       Usecase | `Email`                        |
-| **Super Key**     |           ✅ |       Depends | `{Roll_No}`, `{Roll_No, Name}` |
-| **Foreign Key**   |           ❌ |    ✅ Possible | `Dept_ID`                      |
-| **Composite Key** |           ✅ |       Depends | `{Student_ID, Course_ID}`      |
-| **Simple Key**    |           ✅ |       Depends | `Roll_No`                      |
-#### Example
-
-Suppose:
-
-```text
-STUDENT
-------------------------------
-Roll_No   Name   Email   Dept_ID
-101       Amit   a@x.com  10
-102       Riya   r@x.com  20
-```
-
-Here:
-
-```text
-Roll_No → Candidate Key
-Email   → Candidate Key
-```
-
-If we choose:
-
-```text
-Roll_No → Primary Key
-```
-
-then:
-
-```text
-Email → Alternate Key
-```
-
-And:
-
-```text
-Dept_ID → Foreign Key
-```
-
-if it references:
-
-```text
-DEPARTMENT(Dept_ID)
-```
-
-### The most important relationship
-
-```text
-Super Key
-    ↓ remove unnecessary attributes
-Candidate Key
-    ↓ choose one
-Primary Key
-```
-
-So remember:
-
-> **Every candidate key is a super key, but every super key is not a candidate key.**
-
-And:
-
-> **Every primary key is a candidate key, but every candidate key is not the primary key.**
-
-#### 🧠 One-line memory trick
-
-```text
-Super      → Can identify
-Candidate  → Minimal identifier
-Primary    → Chosen identifier
-Alternate  → Candidate not chosen
-Foreign    → References another table
-Composite  → Multiple attributes
-Simple     → Single attribute
-```
-
-The **Super Key → Candidate Key → Primary Key** hierarchy is the one you should absolutely know for the exam.
+*(Caution: `UPDATE`/`DELETE` without a `WHERE` clause modifies/deletes **every single row** in the table!)*
 
 ---
-## 5. Integrity Constraints
 
-An **integrity constraint** is a rule that restricts what values can be stored in a database. They exist to maintain **correctness and consistency**.
+## 5. Joins, grouping and subqueries
 
-Oracle documents constraints such as `NOT NULL`, `UNIQUE`, `PRIMARY KEY`, `FOREIGN KEY`, and `CHECK`.
+### 5.1 Logical SQL query processing order
 
-```text
-Integrity Constraints
-│
-├── Domain Constraints
-├── Key Constraints
-├── Entity Integrity
-└── Referential Integrity
+The **logical order** dictates alias visibility and what each clause sees — *not* the physical plan the optimizer chooses!
+
+```mermaid
+flowchart LR
+    accTitle: Logical execution order of a SQL SELECT query
+    accDescr: FROM and JOIN ON build joined rows, WHERE filters individual rows, GROUP BY forms groups, HAVING filters groups, SELECT computes output expressions, DISTINCT removes duplicates, ORDER BY sorts, and LIMIT restricts row count.
+    F["1. FROM / JOIN ON"] --> W["2. WHERE"] --> G["3. GROUP BY"] --> H["4. HAVING"] --> S["5. SELECT"] --> D["6. DISTINCT"] --> O["7. ORDER BY"] --> L["8. LIMIT / FETCH"]
 ```
 
-### 5.1. Domain Constraint
+- **Why `WHERE` cannot use `SELECT` aliases:** `WHERE` runs at step 2, before `SELECT` creates aliases at step 5!
+- **`WHERE` vs. `HAVING`:** `WHERE` filters *individual rows before grouping* (cannot use `COUNT/SUM/AVG`); `HAVING` filters *groups after `GROUP BY`*.
 
-A domain constraint ensures that an attribute contains values from an appropriate domain.
+### 5.2 Visual join row-matching (beyond Venn diagrams!)
 
-Example:
+*(Venn diagrams fail to show **1:N row multiplication**, duplicate rows, or `NULL`-padding — always reason with row pairs!)*
+
+**Table `A`:** `(1, 'a1'), (2, 'a2')` · **Table `B`:** `(2, 'b2'), (3, 'b3')`.
+
+| A.id | A.val | B.id | B.val | Appears In |
+| ---: | --- | ---: | --- | --- |
+| 1 | `a1` | `NULL` | `NULL` | `LEFT JOIN`, `FULL OUTER JOIN` |
+| 2 | `a2` | 2 | `b2` | `INNER`, `LEFT`, `RIGHT`, `FULL` |
+| `NULL` | `NULL` | 3 | `b3` | `RIGHT JOIN`, `FULL OUTER JOIN` |
+
+- **`CROSS JOIN`:** Every pair (`2 × 2 = 4` rows): `(1,2), (1,3), (2,2), (2,3)`.
+- **`SELF JOIN`:** Joins a table to itself using two aliases (e.g., `Employee e JOIN Employee mgr ON mgr.person_name = m.manager_name`).
+- **`NATURAL JOIN`:** Auto-matches all same-named columns — here both `id` AND `val`, returning **0 rows**! Always prefer explicit `ON`.
+- **Non-equijoin:** Join condition uses `<, >, BETWEEN` (e.g., matching a salary into a `salary_grade(min_sal, max_sal)` band).
+- **`FULL OUTER JOIN` in MySQL 8.4** *(native in PostgreSQL & Oracle, emulated via `UNION ALL` in MySQL)*:
+  ```sql
+  SELECT a.id AS a_id, a.val AS a_val, b.id AS b_id, b.val AS b_val
+  FROM A a LEFT JOIN B b ON a.id = b.id
+  UNION ALL
+  SELECT NULL, NULL, b.id, b.val
+  FROM B b LEFT JOIN A a ON a.id = b.id
+  WHERE a.id IS NULL;
+  ```
+
+### 5.3 Aggregates, `COUNT(*)` vs. `COUNT(col)` & `ON` vs. `WHERE` trap
+
+Verified live on **MySQL 8.4.13**:
 
 ```sql
-Age NUMBER CHECK (Age >= 17);
+SELECT s.name,
+       COUNT(*) AS rows_cnt,
+       COUNT(e.course_id) AS enroll_cnt,
+       COUNT(e.score) AS graded_cnt,
+       AVG(e.score) AS avg_score
+FROM student s
+LEFT JOIN enrollment e ON e.student_id = s.student_id
+GROUP BY s.student_id, s.name
+ORDER BY s.student_id;
 ```
 
-Therefore:
+| name | rows_cnt (`COUNT(*)`) | enroll_cnt (`COUNT(e.course_id)`) | graded_cnt (`COUNT(e.score)`) | avg_score (`AVG(e.score)`) |
+| --- | ---: | ---: | ---: | ---: |
+| Asha | 2 | 2 | 2 | `80.0000` |
+| Dev | 1 | 1 | **0** | `NULL` |
+| Mira | **1** *(NULL-padded!)* | **0** | **0** | `NULL` |
 
-```text
-Age = 20   ✅
-Age = 25   ✅
-Age = -5   ❌
-```
+*(All aggregates except `COUNT(*)` ignore `NULL`. `COUNT(DISTINCT col)` counts unique non-NULL values.)*
 
-Another example:
+**`ON` vs. `WHERE` in outer joins (live verified!):**
+- Filter in **`ON`** (`... LEFT JOIN enrollment e ON e.student_id = s.student_id AND e.score >= 80`): keeps ALL 3 students → **`Asha: 1, Dev: 0, Mira: 0`**.
+- Filter in **`WHERE`** (`... WHERE e.score >= 80`): drops `NULL`-padded rows → returns **`Asha: 1` only** *(silently converts `LEFT JOIN` into `INNER JOIN`!)*.
+
+### 5.4 Subqueries (6 mandatory patterns)
+
+- **Uncorrelated subquery:** Inner query runs conceptually once independently of outer row.
+- **Correlated subquery:** Inner query references an outer column (runs conceptually once per outer row; optimizers may rewrite it into a join/semi-join).
+
+| # | Pattern | SQL Solution (Standard / MySQL 8.4) | Edge Case Note |
+| --- | --- | --- | --- |
+| 1 | Above average salary | `SELECT person_name FROM Works WHERE salary > (SELECT AVG(salary) FROM Works);` | Scalar subquery must return ≤ 1 row |
+| 2 | **2nd-highest distinct salary** | `SELECT person_name, salary FROM Works WHERE salary = (SELECT MAX(salary) FROM Works WHERE salary < (SELECT MAX(salary) FROM Works));` | Handles **ties** properly (unlike `OFFSET 1 LIMIT 1`!) |
+| 3 | Highest salary per dept | `SELECT e.* FROM Emp e WHERE e.salary = (SELECT MAX(e2.salary) FROM Emp e2 WHERE e2.dept_id = e.dept_id);` | Returns ties within same dept |
+| 4 | Departments with zero employees | `SELECT d.name FROM Dept d WHERE NOT EXISTS (SELECT 1 FROM Emp e WHERE e.dept_id = d.dept_id);` | Safe even if `Emp.dept_id` has `NULL` |
+| 5 | Customers with no orders | Same `NOT EXISTS` pattern against `Orders` | Never use `NOT IN` if FK nullable! |
+| 6 | **Students in ALL courses (division)** | `SELECT s.name FROM student s WHERE NOT EXISTS (SELECT 1 FROM course c WHERE NOT EXISTS (SELECT 1 FROM enrollment e WHERE e.student_id = s.student_id AND e.course_id = c.course_id));` | Returns `Asha` (live verified!) |
+
+### 5.5 Verified PYQ SQL solutions — `2024–25 Q4(a)` & `2025–26 Q4(a)`
+
+Schema (`Employee(person_name PK, street, city)`, `Company(company_name PK, city)`, `Works(person_name PK/FK, company_name FK, salary)`, `Manages(person_name PK/FK, manager_name FK)`). All core queries executed on **MySQL 8.4.13**:
 
 ```sql
-Gender VARCHAR2(10) CHECK (Gender IN ('Male', 'Female', 'Other'));
+-- [2025-26 Q4a(a)] Employees working for 'ABC'
+SELECT person_name FROM Works WHERE company_name = 'ABC';
+
+-- [2024-25 Q4a(ii) / 2025-26 Q4a(g)] Same city as their company
+SELECT e.person_name FROM Employee e
+JOIN Works w ON w.person_name = e.person_name
+JOIN Company c ON c.company_name = w.company_name
+WHERE e.city = c.city;
+
+-- [2025-26 Q4a(b)] Same city AND street as their manager (SELF JOIN!)
+SELECT e.person_name FROM Employee e
+JOIN Manages m ON m.person_name = e.person_name
+JOIN Employee mgr ON mgr.person_name = m.manager_name
+WHERE e.city = mgr.city AND e.street = mgr.street;
+
+-- [2025-26 Q4a(c)] Name, street, city working for 'ABC' earning > 7000
+SELECT e.person_name, e.street, e.city FROM Employee e
+JOIN Works w ON w.person_name = e.person_name
+WHERE w.company_name = 'ABC' AND w.salary > 7000;
+
+-- [2025-26 Q4a(d)] Earn more than EVERY employee of 'XYZ'
+SELECT w.person_name FROM Works w
+WHERE w.salary > ALL (SELECT salary FROM Works WHERE company_name = 'XYZ');
+
+-- [2024-25 Q4a(iv)] Do NOT work in 'TCS'
+SELECT person_name FROM Works WHERE company_name <> 'TCS';
+
+-- [2024-25 Q4a(v)] Second letter is 'a'/'A'
+SELECT person_name FROM Employee WHERE person_name LIKE '_a%';
+
+-- [2025-26 Q4a(e)] Give all 'ABC' employees a 7% raise
+UPDATE Works SET salary = salary * 1.07 WHERE company_name = 'ABC';
+
+-- [2025-26 Q4a(f)] Delete all 'ABC' rows from Works
+DELETE FROM Works WHERE company_name = 'ABC';
 ```
 
-This prevents invalid values.
+*(Verified test output on `Ravi(ABC,65k), Maya(ABC,80k), Sam(TCS,55k), Karan(XYZ,50k), Lata(ABC,55k)`: same-city returns `Maya, Ravi, Sam, Karan`; `LIKE '_a%'` returns `Karan, Lata, Maya, Ravi, Sam`; 2nd-highest salary returns **`Ravi (65000.00)`**; same city+street as manager returns **`Ravi`**; `> ALL(XYZ)` returns `Lata, Maya, Ravi, Sam`; after 7% raise ABC salaries are `Lata: 58850.00, Maya: 85600.00, Ravi: 69550.00`.)*
 
-### 5.2 Entity Integrity
+### 5.6 Set operations
 
-#### Rule
+Require **union compatibility**: same number of columns and compatible corresponding types.
+- `UNION` (distinct) vs. `UNION ALL` (keeps duplicates — faster!).
+- `INTERSECT` (common rows).
+- `EXCEPT` (Standard/PostgreSQL/MySQL 8.0.31+) vs. **`MINUS`** (Oracle).
 
-> **Primary key cannot be NULL.**
-
-Why?
-
-Because a primary key identifies a tuple. If the identifier itself is missing, the tuple cannot be reliably identified.
-
-Example:
-
-```text
-STUDENT
-
-Roll_No | Name
---------|------
-101     | Amit
-NULL    | Riya    ❌
-```
-
-The second row violates **entity integrity**.
-
-#### Remember
-
-```text
-Entity Integrity
-       ↓
-Primary Key
-       ↓
-Cannot be NULL
-```
-
-### 5.3 Referential Integrity
-
-Referential integrity concerns **relationships between tables**.
-
-Suppose:
-
-#### DEPARTMENT
-
-```text
-Dept_ID
-10
-20
-```
-
-#### STUDENT
-
-```text
-Roll_No | Dept_ID
-101     | 10
-102     | 20
-103     | 50  ❌
-```
-
-`Dept_ID = 50` does not exist in the parent table.
-
-Therefore, the foreign-key value is invalid.
-
-#### Rule
-
-> A foreign-key value must correspond to an appropriate referenced key value, unless the foreign key permits NULL.
-
-This prevents **dangling references**.
-
-### Entity vs Referential Integrity
-
-|Entity Integrity|Referential Integrity|
-|---|---|
-|Deals with primary key|Deals with foreign key|
-|PK cannot be NULL|FK must reference valid parent key value, subject to nullability|
-|Maintains identity of tuples|Maintains relationships between tables|
-
-#### Perfect exam line
-
-> Entity integrity ensures that every tuple is uniquely and reliably identifiable, while referential integrity ensures that references between related relations remain valid.
+**Verified PYQs:** `[Verified PYQ: 2024–25 BCS501, Q2(b) — 7m]`, `[Verified PYQ: 2025–26 BCS501, Q2(b) — 7m]`, `[Verified PYQ: 2023–24 KCS501, Q4(b) — 10m]` (*Joins*); `[Verified PYQ: 2024–25 Q4(a) & 2025–26 Q4(a) — 7m]` (*SQL*).
 
 ---
 
-## 6. Relational Algebra
-
-Relational algebra is a **procedural formal query language**.
-
-It tells us: **What operation should be performed and how the result is obtained.**
-
-A relational algebra operation takes relation(s) as input and produces a relation as output. ([IIT Computer Science](https://cs.iit.edu/~glavic/cs425/16summer/slides/ch02-rel-model.pdf?utm_source=chatgpt.com "Chapter 1:  Introduction"))
-
-### 6.1. Basic Relational Algebra Operators
-
-The fundamental operators are:
-
-1. Selection - σ
-2. Projection - π
-3. Union - U
-4. Set Difference = -
-5. Cartesian Product - x 
-6. Rename - ρ
-7. Intersection - ∩
-8. Join - ⋈
-9. Division - ÷
-
-#### 6.1.1 Selection Operator `σ`
-
-Selection chooses **rows** satisfying a condition.
-
-Notation:
-
-```text
-σ condition (Relation)
-```
-
-Relation : Student
-
-| Roll_No | Name  | Branch | Age |
-| ------: | ----- | ------ | --: |
-|     101 | Amit  | IT     |  20 |
-|     102 | Riya  | CSE    |  21 |
-|     103 | Karan | IT     |  22 |
-
-Find students whose age is greater than 20:
-
-```text
-σ Age > 20 (STUDENT)
-```
-
-Result:
-
-|Roll_No|Name|Branch|Age|
-|--:|---|---|--:|
-|102|Riya|CSE|21|
-|103|Karan|IT|22|
-SQL equivalent:
-
-```sql
-SELECT *
-FROM Student
-WHERE Age > 20;
-```
-
-#### 6.1.2 Projection Operator `π`
-
-Projection chooses **columns**.
-
-Notation:
-
-```text
-π attribute1, attribute2 (Relation)
-```
-
-Example:
-
-```text
-π Name, Branch (STUDENT)
-```
-
-Result:
-
-|Name|Branch|
-|---|---|
-|Amit|IT|
-|Riya|CSE|
-|Karan|IT|
-
-SQL:
-
-```sql
-SELECT Name, Branch
-FROM Student;
-```
-
-This is extremely important.
-
-|Operation|Works on|Symbol|
-|---|---|---|
-|Selection|Rows|`σ`|
-|Projection|Columns|`π`|
-#### 6.1.3 Union `∪`
-
-Union combines tuples from two compatible relations.
-
-```text
-R ∪ S
-```
-
-For union to be valid, relations must be **union-compatible**, meaning their corresponding structures must be compatible.
-
-Example:
-
-```text
-IT_STUDENTS
-101
-102
-
-CSE_STUDENTS
-102
-103
-```
-
-Then:
-
-```tex
-IT_STUDENTS ∪ CSE_STUDENTS
-```
-
-produces:
-
-```text
-101
-102
-103
-```
-
-Duplicate `102` appears only once under set semantics.
-
-#### 6.1.4 Set Difference `−`
-
-Difference returns tuples that exist in the first relation but **not** in the second.
-
-```text
-R − S
-```
-
-Example:
-
-```text
-A = {1,2,3,4}
-B = {3,4,5}
-```
-
-Then:
-
-```text
-A − B = {1,2}
-```
-
-SQL equivalent in Oracle is commonly:
-
-```sql
-SELECT ...
-FROM A
-MINUS
-SELECT ...
-FROM B;
-```
-
-Oracle defines `MINUS` as returning distinct rows from the first query that are absent from the second. ([Oracle Documentation](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/Set-Operators.html?utm_source=chatgpt.com "Set Operators"))
-
-#### 6.1.5 Intersection `∩`
-
-Returns tuples common to both relations.
-
-```text
-R ∩ S
-```
-
-Example:
-
-```text
-A = {1,2,3,4}
-B = {3,4,5}
-```
-
-Then:
-
-```text
-A ∩ B = {3,4}
-```
-
-SQL:
-
-```sql
-SELECT ID FROM A
-INTERSECT
-SELECT ID FROM B;
-```
-
-#### 6.1.6 Cartesian Product `×`
-
-Cartesian product combines **every tuple of one relation with every tuple of another**.
-
-```text
-R × S
-```
-
-Suppose:
-#### STUDENT
-
-```text
-101
-102
-```
-
-#### COURSE
-
-```text
-DBMS
-DAA
-```
-
-Then:
-
-```text
-STUDENT × COURSE
-```
-
-produces:
-
-```text
-101 DBMS
-101 DAA
-102 DBMS
-102 DAA
-```
-
-If:
-
-```text
-|R| = m
-|S| = n
-```
-
-then:
-
-```text
-|R × S| = m × n
-```
-
-Cartesian product is also the conceptual basis for understanding how joins combine relations.
-
-#### 6.1.7 Rename Operator `ρ`
-
-Rename is used to rename a relation or its attributes.
-
-```text
-ρ NewName (R)
-```
-
-Example:
-
-```text
-ρ S (STUDENT)
-```
-
-renames `STUDENT` to `S`.
-
-This becomes particularly useful when the **same relation is referenced multiple times**, such as in a self-join.
-
-#### 6.1.8 Join
-
-A **join** combines rows from two relations based on a condition.
-
-Conceptually:
-
-```text
-R ⋈ condition S
-```
-
-Example:
-
-##### STUDENT
-
-|Roll_No|Name|Dept_ID|
-|--:|---|--:|
-|101|Amit|10|
-|102|Riya|20|
-
-##### DEPARTMENT
-
-|Dept_ID|Dept_Name|
-|--:|---|
-|10|IT|
-|20|CSE|
-
-Join:
-
-```text
-STUDENT ⋈ STUDENT.Dept_ID = DEPARTMENT.Dept_ID DEPARTMENT
-```
-
-SQL equivalent : 
-```sql
-select Roll_No, Name, Dept_Name from STUDENT s join departement d on s.dept_id = d.dept_id;
-```
-
-Result:
-
-|Roll_No|Name|Dept_Name|
-|--:|---|---|
-|101|Amit|IT|
-|102|Riya|CSE|
-
-Oracle describes a join as a query combining rows from two or more tables, with join conditions determining which combinations qualify. ([Oracle Documentation](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/Joins.html?utm_source=chatgpt.com "Joins"))
-
-##### Types of Joins
-
-###### 6.1.8.1 Inner Join
-
-Returns only matching rows.
-
-```sql
-SELECT s.Name, d.Dept_Name
-FROM Student s
-INNER JOIN Department d
-ON s.Dept_ID = d.Dept_ID;
-```
-
-###### 6.1.8.2 Equi Join
-
-Join condition uses equality:
-
-```sql
-ON s.Dept_ID = d.Dept_ID
-```
-
-###### 6.1.8.3 Natural Join
-
-Automatically joins columns having the same name and compatible meaning.
-
-```sql
-SELECT *
-FROM Student
-NATURAL JOIN Department;
-```
-
-Use carefully in real applications because automatic matching can become surprising when schemas change. Human beings have once again created a feature that behaves perfectly until someone changes a column name.
-###### 6.1.8.4 Outer Joins
-
-Outer joins preserve unmatched rows.
-
-###### 6.1.8.4.1 LEFT OUTER JOIN
-
-Keeps all rows from the left table.
-
-```sql
-SELECT s.Name, d.Dept_Name
-FROM Student s
-LEFT JOIN Department d
-ON s.Dept_ID = d.Dept_ID;
-```
-
-###### 6.1.8.4.2 RIGHT OUTER JOIN
-
-Keeps all rows from the right table.
-
-###### 6.1.8.4.3 FULL OUTER JOIN
-
-Keeps unmatched rows from both sides.
-
-#### 6.1.9 Division Operator `÷`
-
-Division is useful for queries involving **"all"**.
-
-Example:
-
-Suppose:
-
-```text
-STUDENT_COURSE(Student, Course)
-```
-
-contains:
-
-```text
-A → DBMS
-A → DAA
-A → OS
-B → DBMS
-B → DAA
-C → DBMS
-```
-
-Question:
-
-> Find students who have completed **all required courses**.
-
-This is the type of query relational division is designed to express.
-
-```text
-STUDENT_COURSE ÷ REQUIRED_COURSES
-```
-
-#### Memory
-
-> **Division → "for all" type queries**
-
-This is an important conceptual point for exams.
+## 6. ShelfWise practical integration
+
+Your active ShelfWise practice checklist (**35 checkboxes**, including completed `Q1 ✅ 2026-10-22`) lives untouched in **[[ShelfWise - SQL Practice]]** so there is zero checkbox duplication. Below is the verified **MySQL 8.4.13** core schema snapshot connecting academic Unit II concepts to ShelfWise:
+
+- **Tables:** `category(category_id PK, category_name UNIQUE)`, `books(book_id PK, title, author, category_id FK NULL ON DELETE SET NULL, total_copies, available_copies, pub_year, CHECK(0 <= available_copies <= total_copies))`, `members(member_id PK, name, status)`, `staff(staff_id PK, name)`, `issue(issue_id PK, book_id FK, member_id FK, staff_id FK, issue_date, due_date, return_date NULL)`, `fine(fine_id PK, issue_id FK UNIQUE, amount CHECK >= 0, paid_status, paid_date NULL)`.
+- **Live verified outputs (synthetic fixture):**
+  - *Categories with empty-category preservation (`LEFT JOIN` + `COUNT(b.book_id)`):* `Algorithms: 1, Databases: 2, EmptyCat: 0`.
+  - *Active loans per member (filter `return_date IS NULL` in `ON`!):* `Asha: 1, Dev: 1, Mira: 0`.
+  - *Books never issued (`NOT EXISTS`):* `103 CLRS Intro`, `104 Uncategorized Note`.
+  - *Late return fine (`₹2/day` via `GREATEST(DATEDIFF(return_date, due_date), 0) * 2`):* `issue 2 → 5 days late → ₹10`.
+  - *Expected CHECK rejection:* inserting `total_copies=2, available_copies=5` raises **`ERROR 3819: Check constraint 'books_chk_1' is violated`**.
 
 ---
 
-## 7. Relational Calculus
+## 7. Tables, views and indexing
 
-Relational calculus is a **non-procedural/declarative** formal query language.
+- **Base table:** Physically stores rows and enforces constraints.
+- **Ordinary `VIEW`:** Named stored **query** — stores *no* independent data copy; simplifies complex joins and restricts column/row exposure for security. *(Updating through a view is restricted: views with `GROUP BY`, `DISTINCT`, aggregates, or multi-table joins are generally non-updatable.)*
+- **Materialized view *(supporting)*:** Physically stores the computed query result; must be refreshed on schedule/commit (faster reads, extra storage & staleness trade-off).
 
-Instead of saying:
-
-> "First perform this operation, then that operation..."
-
-we describe:
-
-> **What tuples we want.**
-
-University database material describes relational algebra as operational/procedural and relational calculus as non-operational/declarative. ([UW Computer Sciences User Pages](https://pages.cs.wisc.edu/~zuyu/files/dbms3e.pdf?utm_source=chatgpt.com "PDF Printing 600 dpi"))
-
-There are two types:
-
-```text
-Relational Calculus
-│
-├── Tuple Relational Calculus (TRC)
-└── Domain Relational Calculus (DRC)
+```sql
+CREATE VIEW graded_enrollment AS
+SELECT student_id, course_id, score
+FROM enrollment
+WHERE score IS NOT NULL;
 ```
 
-### 7.1 Tuple Relational Calculus (TRC)
+### Indexing
 
-TRC uses **tuple variables**.
+An **index** is an auxiliary access structure avoiding expensive full sequential table scans. **Trade-off:** speeds up selective reads, **costs disk space and slows down `INSERT`/`UPDATE`/`DELETE`** (every write must update relevant indexes too!).
 
-General form:
+| Index Concept | Meaning & Behavior |
+| --- | --- |
+| **B+ tree** | Balanced multi-way tree; internal nodes hold separator keys only, **linked leaf nodes** hold sorted data entries → fast equality **AND range scans** |
+| **Hash index** | Maps keys to buckets via hash function → $O(1)$ expected equality lookup, **no range scan support** |
+| **Dense vs. Sparse** | Dense: entry for *every* search-key value. Sparse: entry for *some* keys (e.g., 1 per ordered data block — smaller, requires sorted data file) |
+| **Clustered vs. Nonclustered (Secondary)** | Clustered defines the table's primary physical/logical leaf ordering (InnoDB stores full rows inside the PK B+ tree!). Secondary indexes store lookup keys/pointers |
+| **Composite index** | Ordered tuple `(course_id, score)` — **leftmost-prefix rule**: accelerates `course_id = 10` and `course_id = 10 AND score >= 80`, less effective for `score >= 80` alone |
+| **Covering index** | Contains all columns needed by a query → MySQL `EXPLAIN` shows **`Using where; Using index`** *(live verified!)* |
 
-```text
-{ t | P(t) }
-```
-
-Meaning:
-
-> Set of tuples `t` such that predicate `P(t)` is true.
-
-Suppose:
-
-```text
-STUDENT(Roll_No, Name, Branch, Age)
-```
-
-Find students whose age is greater than 20.
-
-Conceptually:
-
-```text
-{ t | STUDENT(t) AND t.Age > 20 }
-```
-
-The focus is on the **tuple**.
-
-### 7.2 Domain Relational Calculus (DRC)
-
-DRC uses **domain variables**, meaning individual attribute values.
-
-General idea:
-
-```text
-{ <x1, x2, ..., xn> | P(x1, x2, ..., xn) }
-```
-
-For:
-
-```text
-STUDENT(Roll_No, Name, Branch, Age)
-```
-
-we could represent the desired result with variables such as:
-
-```text
-{ <r, n> |
-  ∃b ∃a (
-      STUDENT(r,n,b,a)
-      AND a > 20
-  )
-}
-```
-
-Meaning:
-
-> Return roll number `r` and name `n` for a student whose age `a` is greater than 20.
-
-### TRC vs DRC
-
-|TRC|DRC|
-|---|---|
-|Uses tuple variables|Uses domain/attribute variables|
-|Variable represents a tuple|Variable represents an attribute value|
-|Focuses on rows|Focuses on individual values|
-|Form: `{t \| P(t)}`|Form: `{<x1,...,xn> \| P(...)}`|
-
-### 27. Relational Algebra vs Relational Calculus
-
-|Relational Algebra|Relational Calculus|
-|---|---|
-|Procedural|Declarative|
-|Describes how to obtain result|Describes what result is required|
-|Uses operators|Uses predicates/formulas|
-|Selection, projection, join etc.|Tuple/domain variables|
-|Useful as a formal operational representation|Provides declarative query foundation|
-
-Relational algebra and safe relational calculus are equivalent in expressive power under the classical relational model, a result associated with **Codd's theorem**. ([IIT Computer Science](https://cs.iit.edu/~glavic/cs425/14fall/slides/ch03-formal-languages.pdf?utm_source=chatgpt.com "Relationship between Relational Algebra and Tuple (Domain) Calculus"))
-
-
-## 84. High-Yield Exam Concepts
-
-For your class test, these deserve special attention:
-
-```text
-VERY IMPORTANT
-───────────────
-✓ Keys
-✓ Entity integrity
-✓ Referential integrity
-✓ Domain constraints
-✓ Relational algebra operators
-✓ Selection vs projection
-✓ Relational algebra vs calculus
-✓ Tuple vs domain calculus
-✓ SQL command types
-✓ SQL data types
-✓ SQL operators + precedence
-✓ Queries and subqueries
-✓ Aggregate functions
-✓ GROUP BY + HAVING
-✓ Joins
-✓ UNION / INTERSECT / MINUS
-✓ Cursors
-✓ Triggers
-✓ Procedures
-```
-
-The theoretical part is not just decoration. Universities commonly teach relational algebra/calculus precisely because they form the formal foundation behind relational querying and SQL. ([Oxford CS Department](https://www.cs.ox.ac.uk/teaching/courses/2025-2026/databases/?utm_source=chatgpt.com "Databases"))
-
----
-
-## 85. 📝 Key Takeaways
-
-```text
-RELATIONAL MODEL
-────────────────
-Relation     = Table
-Tuple        = Row
-Attribute    = Column
-Domain       = Allowed values
-Degree       = Number of attributes
-Cardinality  = Number of tuples
-```
-
-```text
-KEYS
-────
-Super Key
-   ↓
-Candidate Key
-   ↓
-Primary Key
-
-Foreign Key
-   ↓
-References another relation
-```
-
-```text
-INTEGRITY
-─────────
-Entity Integrity
-→ Primary Key cannot be NULL
-
-Referential Integrity
-→ Foreign Key must reference valid parent key
-
-Domain Constraint
-→ Values must satisfy allowed domain/rule
-```
-
-```text
-RELATIONAL ALGEBRA
-──────────────────
-σ → Selection → Rows
-π → Projection → Columns
-∪ → Union
-− → Difference
-∩ → Intersection
-× → Cartesian Product
-ρ → Rename
-⋈ → Join
-÷ → Division / "for all"
-```
-
-```text
-SQL
-───
-DDL → Structure
-DML → Data manipulation
-DQL → Retrieval
-DCL → Privileges
-TCL → Transactions
-```
-
-```text
-PL/SQL
-──────
-Cursor  → Process result rows
-Trigger → Automatically fires on event
-Procedure → Explicitly called named program
+```mermaid
+flowchart TB
+    accTitle: B plus tree index range scan for keys 18 to 24
+    accDescr: Root separator 20 routes search for 18 to the left leaf containing 10, 12, 18. Following the linked leaf pointer reads 20 and 24 without climbing back up the tree.
+    R["Internal Root · Separator [20]"] -->|"< 20"| L1["Leaf · [10, 12, 18]"]
+    R -->|">= 20"| L2["Leaf · [20, 24, 30]"]
+    L1 -->|"next leaf pointer (range scan)"| L2
 ```
 
 ---
 
-## 86. 🧠 Memory Map for Unit 2
+## 8. SQL and PL/SQL
 
-```text
-                         DBMS UNIT 2
-                              │
-          ┌───────────────────┴───────────────────┐
-          │                                       │
-   RELATIONAL MODEL                              SQL
-          │                                       │
-    ┌─────┴─────┐                  ┌──────────────┴─────────────┐
-    │           │                  │                            │
-  Concepts   Constraints       Basic SQL                   Advanced SQL
-    │           │                  │                            │
-    │      ┌────┼────┐            │               ┌────────────┼─────────┐
-    │      │    │    │            │               │            │         │
-Relation  Key  Entity Refer.     Data Types      Queries     Joins     Set Ops
-Tuple     Domain Integrity Integrity             │                       │
-Attribute                             ┌───────────┼─────────┐       UNION
-Domain                                │           │         │       INTERSECT
-Schema                            Subquery    Aggregate     │       MINUS
-Instance                          GROUP BY     Functions    │
-                                                        INSERT
-                                                        UPDATE
-                                                        DELETE
-                                                           │
-                                                     PL/SQL
-                                                           │
-                                             ┌─────────────┼─────────────┐
-                                             │             │             │
-                                           Cursor       Trigger       Procedure
+**Oracle PL/SQL** *(manually reviewed against Oracle Database 23ai documentation — **NOT locally executed**, as no Oracle instance is installed)* extends declarative SQL with procedural variables, loops, conditionals, cursors, and exception handling. **Do NOT mix MySQL stored-program syntax (`DELIMITER //`) with Oracle PL/SQL!**
+
+### 8.1 PL/SQL block structure
+
+```sql
+-- Oracle PL/SQL (manually reviewed)
+DECLARE
+    v_score NUMBER(3) := 82;
+    v_grade VARCHAR2(10);
+BEGIN
+    IF v_score >= 75 THEN
+        v_grade := 'Distinction';
+    ELSE
+        v_grade := 'Pass';
+    END IF;
+    DBMS_OUTPUT.PUT_LINE('Grade: ' || v_grade);
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;
+/
 ```
 
-#### The single most important conceptual distinction
+### 8.2 Cursors (implicit vs. explicit)
 
-```text
-Relational Algebra
-        ↓
-       HOW
+A **cursor** points to the private SQL context area holding a query's result set for **row-by-row** processing.
+- **Implicit cursor:** Automatically created for every DML / single-row `SELECT INTO` (attributes: `SQL%FOUND`, `SQL%NOTFOUND`, `SQL%ROWCOUNT`).
+- **Explicit cursor:** Declared by the programmer for multi-row queries. Manual lifecycle: **`DECLARE → OPEN → FETCH → EXIT WHEN %NOTFOUND → CLOSE`** (or use a cleaner `FOR rec IN cur LOOP`).
 
-Relational Calculus
-        ↓
-       WHAT
-
-SQL
-        ↓
-Practical declarative language
+```sql
+-- Oracle PL/SQL explicit cursor (manually reviewed)
+DECLARE
+    CURSOR c_grades IS
+        SELECT student_id, score FROM grade_demo ORDER BY student_id;
+    v_id    grade_demo.student_id%TYPE;
+    v_score grade_demo.score%TYPE;
+BEGIN
+    OPEN c_grades;
+    LOOP
+        FETCH c_grades INTO v_id, v_score;
+        EXIT WHEN c_grades%NOTFOUND;
+        DBMS_OUTPUT.PUT_LINE(v_id || ': ' || v_score);
+    END LOOP;
+    CLOSE c_grades;
+END;
+/
 ```
 
-That three-part relationship makes a large chunk of this unit much easier to organize in your head.
+*(Set-based SQL is almost always faster than cursor row-by-row loops — use cursors only when procedural row logic cannot be expressed in SQL.)*
+
+### 8.3 Triggers (`BEFORE`, `AFTER`, `INSTEAD OF`; row vs. statement)
+
+A **trigger** fires automatically when a specified DML event (`INSERT`, `UPDATE`, `DELETE`) occurs — inside the **same transaction** (if the statement rolls back, trigger changes roll back too!).
+- **Row-level (`FOR EACH ROW`):** Runs once per affected row; accesses `:OLD.col` and `:NEW.col`.
+- **Statement-level (default):** Runs once per SQL statement, even if 0 or 1,000 rows change.
+- **`INSTEAD OF`:** Used on views (Oracle/PostgreSQL) to make complex views updatable.
+
+```sql
+-- Oracle PL/SQL AFTER UPDATE row trigger (manually reviewed)
+CREATE OR REPLACE TRIGGER log_grade_demo
+AFTER UPDATE OF score ON grade_demo
+FOR EACH ROW
+BEGIN
+    IF :OLD.score <> :NEW.score THEN
+        INSERT INTO grade_audit_demo (student_id, old_score, new_score)
+        VALUES (:NEW.student_id, :OLD.score, :NEW.score);
+    END IF;
+END;
+/
+```
+
+### 8.4 Stored procedures (`IN`, `OUT`, `IN OUT`) & comparisons
+
+```sql
+-- Oracle PL/SQL procedure (manually reviewed)
+CREATE OR REPLACE PROCEDURE adjust_score (
+    p_id      IN     grade_demo.student_id%TYPE,
+    p_delta   IN     NUMBER,
+    p_updated OUT    NUMBER
+) AS
+BEGIN
+    UPDATE grade_demo SET score = score + p_delta WHERE student_id = p_id;
+    IF SQL%ROWCOUNT = 0 THEN
+        RAISE_APPLICATION_ERROR(-20001, 'Student not found');
+    END IF;
+    SELECT score INTO p_updated FROM grade_demo WHERE student_id = p_id;
+END;
+/
+```
+
+| Feature | Stored Procedure | Function | Trigger | Cursor |
+| --- | --- | --- | --- | --- |
+| Invocation | Explicit (`CALL` / `EXEC`) | Called in expressions / `SELECT` | **Automatic** on DML event | Inside PL/SQL block (`OPEN/FETCH`) |
+| Return value | Optional via `OUT`/`IN OUT` params | **Mandatory** single return value | None | Fetches rows one at a time |
+| Primary use | Reusable multi-step business logic | Pure computation | Auditing, complex invariant checks | Row-by-row processing of query result |
+
+**Verified PYQs:** `[Verified PYQ: 2024–25 BCS501, Q1(c) — 2m]` (*Triggers & types*); `[Verified PYQ: 2023–24 KCS501, Q2(c) — 10m]` (*Trigger*).
 
 ---
 
-## Related Concepts
+## End-of-Unit Revision & Exam Preparation
 
-- [[DBMS - Knowledge Map|DBMS Knowledge Map]]
-- [[DBMS U01 - Foundations and ER Modeling|DBMS Unit 1 - Foundations & ER Modeling]]
-- [[DBMS - Structured Query Language|Structured Query Language (SQL Comprehensive Guide)]]
-- [[DBMS - SQL Joins|SQL Joins (Quick Reference)]]
-- [[DBMS U03 - Normalization|DBMS Unit 3 - Normalization]]
-- [[DBMS - Database Indexing|Database Indexing]]
+### Quick revision
+- Classical RA uses **set semantics** (no dupes); SQL uses **bag semantics** + unordered output without `ORDER BY`.
+- Division $R \div S = \pi_X(R) - \pi_X((\pi_X(R) \times S) - R)$; SQL uses double `NOT EXISTS`.
+- **Safe TRC/DRC** = same expressive power as classical RA.
+- SQL 3VL: `= NULL` is `UNKNOWN`; use `IS NULL` and prefer **`NOT EXISTS`** over `NOT IN` when `NULL` can occur.
+- Logical order: `FROM/JOIN ON → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT`.
+- Outer join filter in `ON` preserves unmatched rows; filter in `WHERE` kills them.
+- **Oracle PL/SQL:** Procedure (called), Trigger (auto on event), Cursor (row-by-row fetch).
 
-#### Research basis
+### Important rules & syntax table
+- **Division formula:** $\pi_X(R) - \pi_X((\pi_X(R) \times S) - R)$
+- **Logical `SELECT`:** `ON` before `WHERE`; `WHERE` before `GROUP BY`; `HAVING` after `GROUP BY`.
+- **2nd highest distinct:** `MAX(sal) WHERE sal < (SELECT MAX(sal) FROM ...)`
+- **Oracle explicit cursor:** `DECLARE → OPEN → FETCH → EXIT WHEN %NOTFOUND → CLOSE`
 
-The explanations above were cross-checked against Oracle's current SQL/PL-SQL documentation for constraints, SQL statements, data types, literals, queries, joins, set operators, aggregate functions, views, indexes, cursors, triggers and procedures, plus university database course material covering relational algebra/calculus. ([Oracle Documentation](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/constraint.html?utm_source=chatgpt.com "constraint <meta property=\"og:title\" content=\"constraint</em\"> <meta name=\"application-name\" content=\"SQL Language Reference\"> <meta property=\"og:description\" content=\"Describes SQL grammar and usage.\"> <meta name=\"description\" content=\"Describes SQL grammar and usage.\"> <meta name=\"dcterms.dateCopyrighted\" content=\"2026\"> <meta name=\"dcterms.identifier\" content=\"G57157-07\"> <meta name=\"dcterms.product\" content=\"en/database/oracle/oracle-database/26\"> <meta name=\"dcterms.isVersionOf\" content=\"SQLRF\"> <meta name=\"keywords\" content> <!-- Additional metadata for Learn --> <link rel=\"first\" href=\"./index.html\" title=\"First Page\" type=\"text/html\"> <link rel=\"contents\" href=\"./toc.htm\" title=\"Table of Contents\" type=\"text/html\"> <link rel=\"stylesheet\" href=\"/sp_common/book-template/ohc-book-template/css/book.css\"> <link rel=\"shortcut icon\" href=\"/sp_common/book-template/ohc-common/img/favicon.ico\"> <meta name=\"robots\" content=\"all\"> <link rel=\"schema.dcterms\" href=\"http://purl.org/dc/terms/\"> <script> document.write('<style type=\"text/css\">'); document.write('body > .noscript, body > .noscript ~ * { opacity: 0; }'); document.write('</style>'); </script> <script data-main=\"/sp_common/book-template/ohc-book-template/js/book-config\" src=\"/sp_common/book-template/requirejs/require.js\"></script> <script> if (window.require === undefined) { document.write('<script data-main=\"./sp_common/book-template/ohc-book-template/js/book-config\" src=\"./sp_common/book-template/requirejs/require.js\"><\/script>'); document.write('<link href=\"./sp_common/book-template/ohc-book-template/css/book.css\" rel=\"stylesheet\">'); } </script>"))
+### Key Unit II comparisons
+- RA vs. Relational Calculus *(§3.3)* · TRC vs. DRC *(§3.3)* · Set vs. Bag *(§1.1)* · `DELETE` vs. `TRUNCATE` vs. `DROP` *(§4.2)* · `WHERE` vs. `HAVING` *(§5.1)* · `ON` vs. `WHERE` *(§5.3)* · Joins *(§5.2)* · `IN` vs. `EXISTS` *(§4.3)* · `UNION` vs. `UNION ALL` *(§5.6)* · View vs. Table vs. Materialized View *(§7)* · B+ tree vs. Hash & Clustered vs. Secondary Index *(§7)* · Procedure vs. Function vs. Trigger vs. Cursor *(§8.4)*.
+
+### Two-mark questions
+1. **[Verified PYQ: 2024–25, Q1(b)]** Differentiate `TRUNCATE` and `DELETE`.
+2. **[Verified PYQ: 2024–25, Q1(c)]** Define triggers and their types.
+3. **[Verified PYQ: 2025–26, Q1(c)]** Define Relational Algebra.
+4. **[Verified PYQ: 2025–26, Q1(d)]** Define constraints and their types in DBMS.
+5. **[Verified PYQ: 2023–24 KCS501, Q1(c–d)]** Explain entity integrity and referential integrity.
+
+### Seven-mark questions
+1. **[Verified PYQ: 2024–25, Q2(b) / 2025–26, Q2(b) / 2023–24, Q4(b)]** Compare Cross, Natural, Left Outer, Right Outer, and Full Outer Joins with input/output tables.
+2. **[Verified PYQ: 2025–26, Q4(b)]** Explain Domain, Key, Entity, and Referential integrity with SQL DDL examples.
+3. **[Verified PYQ: 2024–25, Q4(a) / 2025–26, Q4(a)]** Write SQL queries on the `Employee/Works/Company/Manages` schema.
+4. **[Verified PYQ: 2024–25, Q4(b)]** Write Relational Algebra expressions on `S/P/SP`.
+5. **[Practice]** Explain B+ tree vs. hash indexing, clustered vs. secondary indexes, and write trade-offs.
+
+### Independent practice (Levels 1–3)
+- **Level 1:** Using `A={(1,'a1'),(2,'a2')}` and `B={(2,'b2'),(3,'b3')}`, write the exact output of `A CROSS JOIN B` and `A LEFT JOIN B`.
+- **Level 2:** Write TRC and SQL for *"Find titles of courses with no enrolled students"* using `Course(CID, Title)` and `Enrollment(SID, CID, Score)`.
+- **Level 3:** Given `Works(name, dept, sal)` = `{(A, CS, 50), (B, CS, 50), (C, CS, 40), (D, EC, 60)}`, explain why `SELECT name FROM Works ORDER BY sal DESC LIMIT 1 OFFSET 1;` fails to give the 2nd-highest *distinct* salary, and write the correct SQL.
+
+> [!tip]- Check your answers
+> - **Level 1:** `CROSS` has 4 rows: `(1,'a1',2,'b2'),(1,'a1',3,'b3'),(2,'a2',2,'b2'),(2,'a2',3,'b3')`. `LEFT` has 2 rows: `(1,'a1',NULL,NULL),(2,'a2',2,'b2')`.
+> - **Level 2:** TRC: $\{ c.\text{Title} \mid \text{Course}(c) \land \neg\exists e(\text{Enrollment}(e) \land e.\text{CID} = c.\text{CID}) \}$. SQL: `SELECT title FROM course c WHERE NOT EXISTS (SELECT 1 FROM enrollment e WHERE e.course_id = c.course_id);`.
+> - **Level 3:** `OFFSET 1 LIMIT 1` returns `50` (a tie for highest!), NOT `40`. Correct SQL uses `WHERE sal = (SELECT MAX(sal) FROM Works WHERE sal < (SELECT MAX(sal) FROM Works))` (returns **`A` and `B`**, wait — highest is `60` (D), 2nd-highest distinct is `50` (**A and B**)! `OFFSET 1` would arbitrarily return only *one* of A or B!).
+
+### Common misconceptions
+- *"`WHERE col = NULL` finds NULL rows."* → False; always use `IS NULL`.
+- *"`NOT IN (subquery)` behaves like `NOT EXISTS`."* → False when the subquery returns any `NULL`!
+- *"`COUNT(*)` and `COUNT(col)` always match."* → False when `col` has `NULL` (including `LEFT JOIN` padding!).
+- *"Every index speeds up every query."* → False; indexes slow writes and add space, and unused indexes waste memory.
+- *"Natural Join is always safe."* → False if tables share unintended column names like `created_at` or `name`.
+
+### Active recall prompts
+1. Write the exact relational division identity using $\pi$, $\times$, and $-$.
+2. Explain the `ON` vs. `WHERE` difference on `LEFT JOIN` with a 3-row example.
+3. Sketch a 2-level B+ tree and trace a range scan `18..24`.
+4. Contrast Oracle PL/SQL `PROCEDURE`, `TRIGGER`, and explicit `CURSOR`.
+
+### Self-assessment checklist
+- [ ] I can apply all RA operators including division and translate queries to TRC/DRC.
+- [ ] I can predict SQL 3-valued logic (`NULL` / `NOT IN`) and exact join/aggregate outputs.
+- [ ] I can solve the 6 core subquery patterns and `2024–25`/`2025–26 Q4(a)` independently.
+- [ ] I can explain B+ trees, clustered vs. secondary indexes, views, and composite index order.
+- [ ] I can write Oracle PL/SQL blocks, explicit cursors, row triggers, and procedures cleanly.
